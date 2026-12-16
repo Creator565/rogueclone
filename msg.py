@@ -1,6 +1,6 @@
 import curses
 
-import sizes  # pyright: ignore[reportImplicitRelativeImport]
+import sizes
 
 _window: curses.window | None = None
 _queue: list[str] = []

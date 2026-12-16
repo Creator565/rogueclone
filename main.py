@@ -2,8 +2,9 @@ import curses
 import time
 from curses import window, wrapper
 
-import msg  # pyright: ignore[reportImplicitRelativeImport]
-import sizes  # pyright: ignore[reportImplicitRelativeImport]
+import inventory
+import msg
+import sizes
 
 
 def draw_border(stdscr: window, height: int, width: int, begin_y: int, begin_x: int):
@@ -34,23 +35,26 @@ def newwin_with_border(stdscr: window, height: int, width: int, begin_y: int, be
 def main(stdscr: window):
   stdscr.clear()
 
+  try:
+    # invisible cursor
+    _=curses.curs_set(0)
+  except curses.error:
+    # it raises an error on unsupported terminals
+    pass
+
   sizes.update()
   msg.init()
+  inventory.init()
 
-  game=newwin_with_border(stdscr, sizes.game_height, sizes.game_width, 0, 0)
-  inventory=newwin_with_border(stdscr, sizes.inventory_height, sizes.inventory_width, 0, sizes.game_width+1)
+  game_screen=newwin_with_border(stdscr, sizes.game_height, sizes.game_width, 0, 0)
   stats=newwin_with_border(stdscr, sizes.stat_height, sizes.stat_width, sizes.inventory_height, sizes.game_width+1)
 
   stdscr.refresh()
+  inventory.refresh()
 
-  msg.queueMessage("hi")
-  time.sleep(0.5)
-  msg.queueMessage("hello")
-  time.sleep(0.5)
-  msg.queueMessage("there")
-  time.sleep(0.5)
-  msg.displayMessages()
-
-  time.sleep(10)
+  while True:
+    c = stdscr.get_wch()
+    if c=='\t':
+      inventory.run()
 
 wrapper(main)
