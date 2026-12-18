@@ -1,0 +1,58 @@
+from __future__ import annotations
+from abc import ABC
+from typing import TYPE_CHECKING, Literal, cast, override
+
+if TYPE_CHECKING:
+    from entity import Entity, Stat
+
+class Effect(ABC):
+  def __init__(self, lvl: int | None, duration: int | Literal["infinite", "instant"], visible: bool):
+    self.duration: int | Literal["infinite", "instant"] = duration
+    self.lvl: int | None = lvl
+
+  def on_effect_start(self, target: Entity) -> None: pass
+  def on_turn_start(self, target: Entity) -> None: pass
+  def on_turn_end(self, target: Entity) -> None: pass
+  def on_effect_end(self, target: Entity) -> None: pass
+
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, self.__class__):
+      return self.lvl==value.lvl and self.duration==value.duration
+    return False
+  @override
+  def __ne__(self, value: object, /) -> bool:
+    return not self==value
+
+class StatChange(Effect):
+  def __init__(self, stat: Stat, change: int):
+    self.stat: Stat = stat
+    self.change: int = change
+    super().__init__(None, "infinite", False)
+
+  @override
+  def on_effect_start(self, target: Entity):
+    target.stats.applyChange(self.stat, self.change)
+  @override
+  def on_effect_end(self, target: Entity):
+    target.stats.applyChange(self.stat, -self.change)
+
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, StatChange):
+      return self.stat==value.stat and self.change==value.change
+    else:
+      return False
+  @override
+  def __ne__(self, value: object, /) -> bool:
+    return not self==value
+
+class HealEffect(Effect):
+  def __init__(self, lvl: int):
+    super().__init__(lvl, "instant", False)
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    if self.lvl:
+      target.stats.applyChange(Stat.HEALTH, self.lvl*4)
+
