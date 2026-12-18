@@ -1,27 +1,27 @@
 from typing import Literal
 
 import board
-import game_screen
-import sizes
 from cells import CELLCHARDEFS, CellType
 from entity import Entity
+from win_manager import game_window
 
 x=15
 y=15
 player_entity=Entity()
 
 def noutrefresh():
-  game_screen.addch(y,x, CELLCHARDEFS[CellType.PLAYER].char)
+  if not game_window.initialized:
+    raise RuntimeError("Dried drawing player before initializing game window")
+  assert(game_window.inner_window is not None)
+
+  game_window.inner_window.addch(y,x, CELLCHARDEFS[CellType.PLAYER].char)
 
 def move(dx: Literal[0,1,-1], dy: Literal[0,1,-1]):
   global x,y
 
-  if board.board_state is None:
-    return # perhaps improve error handling
-
   ny=y+dy
   nx=x+dx
-  if (ny < 0 or ny > sizes.game_height-2) or (nx < 0 or nx > sizes.game_width-2):
+  if (ny < 0 or ny > board.BOARD_HEIGHT-1) or (nx < 0 or nx > board.BOARD_WIDTH-1):
     return
 
   if (c := board.board_state[ny][nx]) is not None:

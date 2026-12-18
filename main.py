@@ -2,48 +2,24 @@ import curses
 from curses import window, wrapper
 
 import board
-import game_screen
 import inventory
 import msg
 import player
-import sizes
+import win_manager
 
-
-def draw_border(stdscr: window, height: int, width: int, begin_y: int, begin_x: int):
-  stdscr.addch(begin_y, begin_x, '*')
-  stdscr.addch(begin_y, begin_x+width-1, '*')
-  stdscr.addch(begin_y+height-1, begin_x, '*')
-  try:
-    stdscr.addch(begin_y+height-1, begin_x+width-1, '*')
-  except curses.error:
-    # printing to the very last cell causes an error because the cursor moves
-    # but the char does print so we just ignore it
-    pass
-
-  for x in range(begin_x+1, begin_x+width-1):
-    stdscr.addch(begin_y, x, '-')
-  for x in range(begin_x+1, begin_x+width-1):
-    stdscr.addch(begin_y+height-1, x, '-')
-
-  for y in range(begin_y+1, begin_y+height-1):
-    stdscr.addch(y, begin_x, '|')
-  for y in range(begin_y+1, begin_y+height-1):
-    stdscr.addch(y, begin_x+width-1, '|')
-
-def newwin_with_border(stdscr: window, height: int, width: int, begin_y: int, begin_x: int):
-  draw_border(stdscr, height, width, begin_y, begin_x)
-  return curses.newwin(height-2, width-2, begin_y+1, begin_x+1)
 
 def refresh_game_screen():
-  game_screen.erase()
+  assert(win_manager.game_window.inner_window is not None and win_manager.game_window.outer_window is not None)
+  win_manager.game_window.inner_window.erase()
 
   board.noutrefresh()
   player.noutrefresh()
 
-  game_screen.refresh()
+  win_manager.game_window.refresh()
 
 def main(stdscr: window):
   stdscr.clear()
+  stdscr.refresh()
 
   try:
     # invisible cursor
@@ -53,16 +29,10 @@ def main(stdscr: window):
     # we'll just take the L in that case
     pass
 
-  sizes.update()
-  msg.init()
-  inventory.init()
+  win_manager.init()
   board.init()
 
-  stats=newwin_with_border(stdscr, sizes.stat_height, sizes.stat_width, sizes.inventory_height, sizes.game_width+1)
-
-  stdscr.refresh()
   inventory.refresh()
-
   while True:
     refresh_game_screen()
     c = stdscr.get_wch()
@@ -77,7 +47,8 @@ def main(stdscr: window):
     elif c==curses.KEY_RIGHT or c=="d":
       player.move(1,0)
     elif c=="q":
-      if msg.askInput("Are you sure(y/N)?").lower().strip()=="y":
+      userin = msg.askInput("Are you sure(y/N)?")
+      if userin.lower().strip() == "y":
         break
 
 wrapper(main)

@@ -1,65 +1,55 @@
 import curses
 
-import sizes
 from inventory_def import Inventory
-
-_outer_window: curses.window | None = None # mostly here for the border
-_inner_area: tuple[tuple[int,int],tuple[int,int]] | None = None #rect that defines the area of the pad
-_pad: curses.window | None = None # item display
+from win_manager import inventory_window
 
 inventory: Inventory = Inventory()
 _selected: int = 0
 _scroll: int = 0
 
-
-def init():
-  global _outer_window, _inner_area, _pad
-
-  _outer_window=curses.newwin(sizes.inventory_height,sizes.inventory_width,0,sizes.game_width+1)
-  _inner_area = ((1,sizes.game_width+2),(sizes.inventory_height-2,sizes.game_width+2+sizes.inventory_width-2))
-  _pad=curses.newpad(sizes.inventory_height-2, sizes.inventory_width-2)
-  _pad.keypad(True)
-
-  _outer_window.border()
-
 def refresh():
-  if not _pad or not _inner_area or not _outer_window:
+  if not inventory_window.initialized:
     raise RuntimeError("Tried running refresh before initializing inventory")
+  assert(inventory_window.inner_window is not None and inventory_window.outer_window is not None)
 
-  _outer_window.noutrefresh()
+  inventory_window.border()
 
-  _pad.erase() #erase instead of clear to reduce flashing
+  pad = inventory_window.inner_window
+  pad.erase() # erase instead of clear to reduce flashing
 
-  if _pad.getmaxyx()[0] < inventory.unique_items:
-    _pad.resize(inventory.unique_items, sizes.inventory_width-2)
+  # inventory_window.inner_* contains the on screen size, not the real pad size
+  if pad.getmaxyx()[0] < inventory.unique_items:
+    pad.resize(inventory.unique_items, inventory_window.inner_width)
 
   for (row, (name, amount)) in enumerate(inventory):
     display_text = (f"({amount}) " if amount>1 else "")+name
     if row==_selected:
-      _pad.addstr(row,0,display_text, curses.A_REVERSE)
+      pad.addstr(row,0,display_text, curses.A_REVERSE)
     else:
-      _pad.addstr(row,0,display_text)
+      pad.addstr(row,0,display_text)
 
-  _pad.noutrefresh(
+  inner_rect=inventory_window.inner_rect
+  pad.noutrefresh(
     _scroll,0,
-    _inner_area[0][0], _inner_area[0][1],
-    _inner_area[1][0], _inner_area[1][1]
+    inner_rect.p1.y,inner_rect.p1.x,
+    inner_rect.p2.y,inner_rect.p2.x
   )
 
   curses.doupdate()
 
 def run():
-  if not _pad or not _inner_area or not _outer_window:
+  if not inventory_window.initialized:
     raise RuntimeError("Tried running refresh before initializing inventory")
+  assert(inventory_window.inner_window is not None and inventory_window.outer_window is not None)
 
   while True:
-    c = _pad.get_wch()
+    c = inventory_window.inner_window.get_wch()
     if c==curses.KEY_UP:
       _move_up()
     elif c==curses.KEY_DOWN:
       _move_down()
     elif c=='\t' or c==curses.KEY_EXIT:
-      return
+        return
 
     refresh()
 
@@ -69,7 +59,7 @@ def _move_down():
   _selected=(_selected+1)%inventory.unique_items
 
   # scroll window if selecting an element outside of it
-  if _selected-_scroll>sizes.inventory_height-3:
+  if _selected-_scroll>inventory_window.inner_height-1:
     _scroll+=1
 
   # handle scroll on wraparound
@@ -87,5 +77,5 @@ def _move_up():
 
   # handle scroll on wraparound
   if _selected==inventory.unique_items-1:
-    _scroll=_selected-sizes.inventory_height+3
+    _scroll=_selected-inventory_window.inner_height+1
 
