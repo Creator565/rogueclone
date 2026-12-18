@@ -2,6 +2,7 @@ import curses
 import time
 from curses import window, wrapper
 
+import board
 import inventory
 import msg
 import sizes
@@ -40,17 +41,19 @@ def main(stdscr: window):
     _=curses.curs_set(0)
   except curses.error:
     # it raises an error on unsupported terminals
+    # we'll just take the L in that case
     pass
 
   sizes.update()
   msg.init()
   inventory.init()
+  board.init()
 
-  game_screen=newwin_with_border(stdscr, sizes.game_height, sizes.game_width, 0, 0)
   stats=newwin_with_border(stdscr, sizes.stat_height, sizes.stat_width, sizes.inventory_height, sizes.game_width+1)
 
   stdscr.refresh()
   inventory.refresh()
+  board.refresh()
 
   while True:
     c = stdscr.get_wch()
