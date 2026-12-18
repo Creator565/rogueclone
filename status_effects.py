@@ -1,10 +1,10 @@
 from abc import ABC
+from enum import Enum, auto
 from typing import override
 
 from effect import Effect
-from enum import Enum, auto
+from entity import Entity, Stat
 
-from entity import Stat, Entity
 
 class StatusEffectId(Enum):
   REGENERATION = auto()

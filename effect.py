@@ -1,9 +1,13 @@
 from __future__ import annotations
-from abc import ABC
-from typing import TYPE_CHECKING, Literal, cast, override
 
-if TYPE_CHECKING:
-    from entity import Entity, Stat
+from abc import ABC
+from typing import Literal
+
+from typing_extensions import override
+
+# this does not cause an import cycle as the other import is under TYPE_CHECKING
+from entity import Entity, Stat
+
 
 class Effect(ABC):
   def __init__(self, lvl: int | None, duration: int | Literal["infinite", "instant"], visible: bool):

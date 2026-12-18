@@ -1,10 +1,10 @@
 from typing import Literal
 
 import board
-from entity import Entity
 import game_screen
-from board import CellType, CELLCHARDEFS
 import sizes
+from cells import CELLCHARDEFS, CellType
+from entity import Entity
 
 x=15
 y=15

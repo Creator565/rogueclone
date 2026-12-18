@@ -1,13 +1,12 @@
 import curses
-import time
 from curses import window, wrapper
 
 import board
 import game_screen
 import inventory
 import msg
-import sizes
 import player
+import sizes
 
 
 def draw_border(stdscr: window, height: int, width: int, begin_y: int, begin_x: int):

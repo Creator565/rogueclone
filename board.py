@@ -1,10 +1,9 @@
 import curses
-from dataclasses import dataclass
-from enum import Enum, auto
 from typing import cast
 
 import game_screen
 import sizes
+from cells import CELLCHARDEFS, CellType
 
 board_state: list[list[CellType | None]] | None = None
 
@@ -40,24 +39,4 @@ def noutrefresh():
 def refresh():
   noutrefresh()
   game_screen.refresh()
-
-@dataclass(frozen=True)
-class CharDef:
-  char: str
-  traversable: bool = True
-
-class CellType(Enum):
-  EMPTY=auto()
-  WALL=auto()
-  STAIRS_UP=auto()
-  STAIR_DOWN=auto()
-  PLAYER=auto()
-
-CELLCHARDEFS: dict[CellType, CharDef]={
-  CellType.EMPTY: CharDef("."),
-  CellType.WALL: CharDef("#", False),
-  CellType.STAIRS_UP: CharDef("/"),
-  CellType.STAIR_DOWN: CharDef("\\"),
-  CellType.PLAYER: CharDef("@")
-}
 

@@ -1,6 +1,4 @@
 import curses
-from enum import Enum, auto
-from typing import cast
 
 import sizes
 
