@@ -1,4 +1,5 @@
 import curses
+from dataclasses import dataclass
 from enum import Enum, auto
 from typing import cast
 
@@ -26,14 +27,10 @@ def noutrefresh():
   if not board_state:
     raise RuntimeError("Tried running refresh before initializing board")
 
-  game_screen.erase() #erase instead of clear to reduce flashing
-
   for y in range(sizes.game_height-2):
     for x in range(sizes.game_width-2):
       if (c := board_state[y][x]) is not None:
         c=CELLCHARDEFS[c]
-        if not c.discovered:
-          continue
 
         try:
           game_screen.addch(y,x,c.char)
@@ -44,10 +41,10 @@ def refresh():
   noutrefresh()
   game_screen.refresh()
 
+@dataclass(frozen=True)
 class CharDef:
-  def __init__(self, char: str, discovered: bool = True):
-    self.char: str = char
-    self.discovered: bool = discovered
+  char: str
+  traversable: bool = True
 
 class CellType(Enum):
   EMPTY=auto()
@@ -58,7 +55,7 @@ class CellType(Enum):
 
 CELLCHARDEFS: dict[CellType, CharDef]={
   CellType.EMPTY: CharDef("."),
-  CellType.WALL: CharDef("#"),
+  CellType.WALL: CharDef("#", False),
   CellType.STAIRS_UP: CharDef("/"),
   CellType.STAIR_DOWN: CharDef("\\"),
   CellType.PLAYER: CharDef("@")

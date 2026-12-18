@@ -1,5 +1,6 @@
 import curses
 
+import game_screen
 import sizes
 
 _window: curses.window | None = None
@@ -16,6 +17,9 @@ def queueMessage(msg: str):
 
   _queue.append(msg)
 
+def _repairBorder():
+  game_screen.refresh()
+
 def _displayMessage():
   if not _window:
     raise RuntimeError("Tried calling _displayMessage before msg was initialized")
@@ -26,12 +30,14 @@ def _displayMessage():
   wspace = sizes.msg_width-len(msg)
   padding = wspace//2
 
+  _window.erase()
   _window.addstr(0, padding, msg)
+  _window.refresh()
 
   # blocking sleep until the user goes to the next message
   # this intentionally stops anything else from eating the input
   # effectively pausing the game just like in rouge
-  while _window.get_wch() not in ('\n', '\r', curses.KEY_ENTER): pass
+  while _window.get_wch() not in ('\n', '\r', curses.KEY_ENTER): ...
 
 def displayMessages(max: int | None = None):
   if not _window:
@@ -41,7 +47,20 @@ def displayMessages(max: int | None = None):
   while len(_queue) > 0 and ((displayed<max) if max else True):
     _displayMessage()
 
-  _window.clear()
-  _window.addstr(0,0,"-"*(sizes.msg_width-1)) # repair border
+  _repairBorder()
+
+def askInput(msg: str):
+  if not _window:
+    raise RuntimeError("Tried calling _displayMessage before msg was initialized")
+
+  _window.erase()
+  curses.echo()
+  _window.addstr(0, 0, msg)
   _window.refresh()
+
+  userin=_window.getstr(0, len(msg)+1).decode("utf-8")
+
+  curses.noecho()
+  _repairBorder()
+  return userin
 

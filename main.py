@@ -3,9 +3,11 @@ import time
 from curses import window, wrapper
 
 import board
+import game_screen
 import inventory
 import msg
 import sizes
+import player
 
 
 def draw_border(stdscr: window, height: int, width: int, begin_y: int, begin_x: int):
@@ -33,6 +35,14 @@ def newwin_with_border(stdscr: window, height: int, width: int, begin_y: int, be
   draw_border(stdscr, height, width, begin_y, begin_x)
   return curses.newwin(height-2, width-2, begin_y+1, begin_x+1)
 
+def refresh_game_screen():
+  game_screen.erase()
+
+  board.noutrefresh()
+  player.noutrefresh()
+
+  game_screen.refresh()
+
 def main(stdscr: window):
   stdscr.clear()
 
@@ -53,11 +63,23 @@ def main(stdscr: window):
 
   stdscr.refresh()
   inventory.refresh()
-  board.refresh()
 
   while True:
+    refresh_game_screen()
     c = stdscr.get_wch()
     if c=='\t':
       inventory.run()
+    elif c==curses.KEY_UP or c=="w":
+      player.move(0,-1)
+    elif c==curses.KEY_DOWN or c=="s":
+      player.move(0,1)
+    elif c==curses.KEY_LEFT or c=="a":
+      player.move(-1,0)
+    elif c==curses.KEY_RIGHT or c=="d":
+      player.move(1,0)
+    elif c=="q":
+      if msg.askInput("Are you sure(y/N)?").lower().strip()=="y":
+        break
 
 wrapper(main)
+

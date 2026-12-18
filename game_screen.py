@@ -24,6 +24,7 @@ def refresh():
   if not _inner_window or not _outer_window:
     raise RuntimeError("Tried running refresh before initializing game_screen")
 
+  _outer_window.border()
   _outer_window.noutrefresh()
   _inner_window.noutrefresh()
   curses.doupdate()
