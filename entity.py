@@ -5,6 +5,7 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, overload
 
 if TYPE_CHECKING:
+  from board import Board
   from cells import CellType
   from effect import Effect
 

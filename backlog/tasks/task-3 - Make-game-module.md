@@ -1,17 +1,17 @@
 ---
 id: TASK-3
 title: Make game module
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-18T23:55:22Z'
-updated_date: '2026-12-19T00:14:52Z'
+updated_date: '2026-12-19T15:48:08Z'
 labels: []
 milestone: m-0
 dependencies:
   - TASK-2
 priority: high
 type: feature
-ordinal: 3000
+ordinal: 500
 ---
 
 ## Description

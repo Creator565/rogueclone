@@ -1,20 +1,11 @@
 import curses
 from curses import window, wrapper
 
+import game
 import inventory
-import msg
 import win_manager
-from board import board
-from player import player
+from state_switching import State
 
-
-def refresh_game_screen():
-  assert(win_manager.game_window.inner_window is not None and win_manager.game_window.outer_window is not None)
-  win_manager.game_window.inner_window.erase()
-
-  board.noutrefresh()
-
-  win_manager.game_window.refresh()
 
 def main(stdscr: window):
   stdscr.clear()
@@ -29,25 +20,17 @@ def main(stdscr: window):
     pass
 
   win_manager.init()
+  game.init()
 
   inventory.refresh()
+  game.refresh()
+
+  current_state: State = State.GAME
   while True:
-    refresh_game_screen()
-    c = stdscr.get_wch()
-    if c=='\t':
-      inventory.run()
-    elif c==curses.KEY_UP or c=="w":
-      _=player.move(0,-1)
-    elif c==curses.KEY_DOWN or c=="s":
-      _=player.move(0,1)
-    elif c==curses.KEY_LEFT or c=="a":
-      _=player.move(-1,0)
-    elif c==curses.KEY_RIGHT or c=="d":
-      _=player.move(1,0)
-    elif c=="q":
-      userin = msg.askInput("Are you sure(y/N)?")
-      if userin.lower().strip() == "y":
-        break
+    match current_state:
+      case State.GAME: current_state = game.run()
+      case State.INVENTORY: current_state = inventory.run()
+      case State.EXIT: return
 
 wrapper(main)
 

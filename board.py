@@ -61,5 +61,3 @@ class Board:
     self.noutrefresh()
     game_window.refresh()
 
-board = Board()
-

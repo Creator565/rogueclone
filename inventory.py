@@ -1,6 +1,7 @@
 import curses
 
 from inventory_def import Inventory
+from state_switching import State
 from win_manager import inventory_window
 
 inventory: Inventory = Inventory()
@@ -37,21 +38,21 @@ def refresh():
 
   curses.doupdate()
 
-def run():
+def run() -> State:
   if not inventory_window.initialized:
     raise RuntimeError("Tried running refresh before initializing inventory")
   assert(inventory_window.inner_window is not None and inventory_window.outer_window is not None)
 
   while True:
+    refresh()
     c = inventory_window.inner_window.get_wch()
     if c==curses.KEY_UP:
       _move_up()
     elif c==curses.KEY_DOWN:
       _move_down()
     elif c=='\t' or c==curses.KEY_EXIT:
-        return
+        return State.GAME
 
-    refresh()
 
 def _move_down():
   global _selected, _scroll
