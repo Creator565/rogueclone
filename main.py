@@ -3,9 +3,9 @@ from curses import window, wrapper
 
 import inventory
 import msg
-import player
 import win_manager
 from board import board
+from player import player
 
 
 def refresh_game_screen():
@@ -13,7 +13,6 @@ def refresh_game_screen():
   win_manager.game_window.inner_window.erase()
 
   board.noutrefresh()
-  player.noutrefresh()
 
   win_manager.game_window.refresh()
 
@@ -38,13 +37,13 @@ def main(stdscr: window):
     if c=='\t':
       inventory.run()
     elif c==curses.KEY_UP or c=="w":
-      player.move(0,-1)
+      _=player.move(0,-1)
     elif c==curses.KEY_DOWN or c=="s":
-      player.move(0,1)
+      _=player.move(0,1)
     elif c==curses.KEY_LEFT or c=="a":
-      player.move(-1,0)
+      _=player.move(-1,0)
     elif c==curses.KEY_RIGHT or c=="d":
-      player.move(1,0)
+      _=player.move(1,0)
     elif c=="q":
       userin = msg.askInput("Are you sure(y/N)?")
       if userin.lower().strip() == "y":

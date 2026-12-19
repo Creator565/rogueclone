@@ -1,33 +1,37 @@
-from typing import Literal
+from typing import Literal, cast, final
 
-import board
-from cells import CELLCHARDEFS, CellType
+from board import board
+from cells import Cell, CellType
 from entity import Entity
-from win_manager import game_window
 
-x=15
-y=15
-player_entity=Entity()
 
-def noutrefresh():
-  if not game_window.initialized:
-    raise RuntimeError("Dried drawing player before initializing game window")
-  assert(game_window.inner_window is not None)
+@final
+class Player(Entity):
+  def __init__(self, y: int, x: int):
+    super().__init__(y, x, CellType.PLAYER)
+    # place the player on the board
+    cast(Cell,board[self.y][self.x]).entity_cell=self
 
-  game_window.inner_window.addch(y,x, CELLCHARDEFS[CellType.PLAYER].char)
+  def move(self, dx: Literal[0,1,-1], dy: Literal[0,1,-1]) -> bool:
+    """Moves the player up to 1 cell in any direction, return True if movement succeded"""
 
-def move(dx: Literal[0,1,-1], dy: Literal[0,1,-1]):
-  global x,y
+    ny=self.y+dy
+    nx=self.x+dx
+    if (ny < 0 or ny > board.height-1) or (nx < 0 or nx > board.width-1):
+      return False
 
-  ny=y+dy
-  nx=x+dx
-  if (ny < 0 or ny > board.BOARD_HEIGHT-1) or (nx < 0 or nx > board.BOARD_WIDTH-1):
-    return
+    if (c := board[ny][nx]) is not None:
+      if not c.traversable: return False
 
-  if (c := board.board_state[ny][nx]) is not None:
-    c = CELLCHARDEFS[c]
-    if not c.traversable: return
+      # move player entity on board
+      cast(Cell,board[self.y][self.x]).entity_cell=None
+      cast(Cell,board[ny][nx]).entity_cell=self
 
-    x+=dx
-    y+=dy
+      self.y=ny
+      self.x=nx
+
+      return True
+    return False
+
+player=Player(15,15)
 

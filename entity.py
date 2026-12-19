@@ -5,7 +5,8 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, overload
 
 if TYPE_CHECKING:
-    from effect import Effect
+  from cells import CellType
+  from effect import Effect
 
 
 class Stat(Enum):
@@ -63,9 +64,12 @@ class Stats:
         self.level=newval
 
 class Entity:
-  def __init__(self):
+  def __init__(self, y: int, x: int, cell_type: CellType):
     self.stats: Stats = Stats()
     self.effects: list[Effect] = []
+    self.y: int = y
+    self.x: int = x
+    self.cell_type: CellType = cell_type
 
   def addEffect(self, effect: Effect):
     effect.on_effect_start(self)

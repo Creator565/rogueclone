@@ -1,6 +1,7 @@
 from abc import ABC
 from enum import Enum, auto
-from typing import override
+
+from typing_extensions import override
 
 from effect import Effect
 from entity import Entity, Stat
