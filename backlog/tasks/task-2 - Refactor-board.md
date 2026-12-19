@@ -1,15 +1,16 @@
 ---
 id: TASK-2
 title: Refactor board
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-18T23:50:54Z'
+updated_date: '2026-12-19T11:28:06Z'
 labels:
   - refactor
 dependencies: []
 priority: high
 type: chore
-ordinal: 2000
+ordinal: 1000
 ---
 
 ## Description

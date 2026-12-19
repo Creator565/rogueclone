@@ -1,38 +1,65 @@
 import curses
+from typing import overload
 
-import game_screen
-from cells import CELLCHARDEFS, CellType
+from cells import Cell, CellType
 from win_manager import game_window
 
 BOARD_HEIGHT = 64
 BOARD_WIDTH = 64
 
-board_state: list[list[CellType | None]] = [[None] * BOARD_WIDTH for _ in range(BOARD_HEIGHT)] # comprehension to avoid references
+class Board:
+  def __init__(self) -> None:
+    self.board: list[list[Cell | None]] = [[None] * BOARD_WIDTH for _ in range(BOARD_HEIGHT)] # comprehension to avoid references
 
-def init():
-  for x in range(10,20):
-    for y in range(10,20):
-      if (x==10 or x==19) or (y==10 or y==19):
-        board_state[y][x]=CellType.WALL
-      else:
-        board_state[y][x]=CellType.EMPTY
+    # temporary code for testing
+    for x in range(10,20):
+      for y in range(10,20):
+        if (x==10 or x==19) or (y==10 or y==19):
+          self.board[y][x]=Cell(CellType.WALL)
+        else:
+          self.board[y][x]=Cell(CellType.EMPTY)
 
-def noutrefresh():
-  if not game_window.initialized:
-    raise RuntimeError("Tried running refresh before initializing board")
-  assert(game_window.inner_window is not None and game_window.outer_window is not None)
+  @property
+  def height(self): return BOARD_HEIGHT
+  @property
+  def width(self): return BOARD_WIDTH
 
-  for y in range(BOARD_HEIGHT):
-    for x in range(BOARD_WIDTH):
-      if (c := board_state[y][x]) is not None:
-        c=CELLCHARDEFS[c]
+  @overload
+  def __getitem__(self, key: int) -> list[Cell | None]: ...
+  @overload
+  def __getitem__(self, key: tuple[int, int]) -> Cell | None: ...
 
-        try:
-          game_window.inner_window.addch(y,x,c.char)
-        except curses.error:
-          pass  # writing to last cell fails, kinda bandaid fix but whatev
+  def __getitem__(self, key: int | tuple[int, int]):
+    if isinstance(key, int):
+      return self.board[key]
+    else:
+      y,x = key # deconstruct tuple assuming (y,x)
+      return self.board[y][x]
 
-def refresh():
-  noutrefresh()
-  game_screen.refresh()
+  def __setitem__(self, key: tuple[int, int], value: Cell | None):
+    y,x = key # deconstruct tuple assuming (y,x)
+    self.board[y][x]=value
+
+  def __delitem__(self, key: tuple[int, int]):
+    y,x = key # deconstruct tuple assuming (y,x)
+    self.board[y][x]=None
+
+  def noutrefresh(self):
+    if not game_window.initialized:
+      raise RuntimeError("Tried running refresh before initializing board")
+    assert(game_window.inner_window is not None and game_window.outer_window is not None)
+
+    for y in range(BOARD_HEIGHT):
+      for x in range(BOARD_WIDTH):
+        if (cell := self.board[y][x]) is not None:
+          try:
+            game_window.inner_window.addch(y,x,cell.char)
+          except curses.error:
+            pass  # writing to last cell fails, kinda bandaid fix but whatev
+
+  def refresh(self):
+    self.noutrefresh()
+    game_window.refresh()
+
+board = Board()
 

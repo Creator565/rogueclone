@@ -1,7 +1,6 @@
 import curses
 
 from win_manager import game_window, msg_window
-import win_manager
 
 _queue: list[str] = []
 

@@ -1,11 +1,11 @@
 import curses
 from curses import window, wrapper
 
-import board
 import inventory
 import msg
 import player
 import win_manager
+from board import board
 
 
 def refresh_game_screen():
@@ -30,7 +30,6 @@ def main(stdscr: window):
     pass
 
   win_manager.init()
-  board.init()
 
   inventory.refresh()
   while True:
