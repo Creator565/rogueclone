@@ -3,6 +3,7 @@ from typing import Literal, cast, final
 from board import Board
 from cells import Cell, CellType
 from entity import Entity
+from inventory import Inventory
 
 
 @final
@@ -11,6 +12,7 @@ class Player(Entity):
     super().__init__(y, x, CellType.PLAYER)
 
     self._board: Board | None = None
+    self.inventory = Inventory()
 
   def setBoard(self, board: Board, new_y: int | None = None, new_x: int | None = None):
     self._board = board

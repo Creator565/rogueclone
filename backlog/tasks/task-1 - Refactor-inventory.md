@@ -1,16 +1,16 @@
 ---
 id: TASK-1
 title: Refactor inventory
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-18T23:45:58Z'
-updated_date: '2026-12-19T00:16:05Z'
+updated_date: '2026-12-19T15:54:11Z'
 labels:
   - refactor
 dependencies: []
 priority: low
 type: chore
-ordinal: 1000
+ordinal: 250
 ---
 
 ## Description
