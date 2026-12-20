@@ -3,6 +3,8 @@ from __future__ import annotations
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Literal, overload
 
+from typing_extensions import override
+
 from effect import StatChange
 from entity import Entity
 from inventory_slots import InventorySlot
@@ -20,30 +22,37 @@ from status_effects import StatusEffect
 if TYPE_CHECKING:
   from cells import Cell
 
+class ItemIdBase:
+  """Marker class to get the multilayer enum working"""
 
 class ItemId:
-  class Weapon(Enum):
+  class Weapon(ItemIdBase, Enum):
     MACE = auto()
 
-  class Armor(Enum):
+  class Armor(ItemIdBase, Enum):
+    RING = auto()
     CHAIN = auto()
 
+  class Potion(ItemIdBase, Enum):
+    REGENERATION = auto()
+
 class Item:
-  def __init__(self, item_id: ItemId, durability: int | None, display_name: str, components: list[ItemComponent]) -> None:
-    self.item_id: ItemId = item_id
+  def __init__(self, item_id: ItemIdBase, durability: int | None, display_name: str, components: list[ItemComponent]) -> None:
+    self.item_id: ItemIdBase = item_id
     self.max_durability: int | None = durability
     self.durability: int | None = durability
     self._display_name: str = display_name
     self.components: list[ItemComponent] = components
 
   @property
-  def display_name(self):
+  def display_name(self) -> str:
     if (discoverable := self.getComponent(ComponentId.DISCOVERABLE)) is not None:
       if not discoverable.discovered:
         return discoverable.fake_name
       else:
         return self._display_name
-
+    else:
+      return self._display_name
 
   @overload
   def getComponent(self, component_id: Literal[ComponentId.CONSUMABLE]) -> ConsumableComponent | None: ...
@@ -98,8 +107,30 @@ class Item:
     if (equippable := self.getComponent(ComponentId.EQUIPPABLE)) is not None:
       equippable.reEquip(target)
 
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, Item):
+      return self.item_id == value.item_id and self.max_durability == value.max_durability and self.durability == value.durability and self._display_name == value._display_name and self.components==value.components
+    else:
+      return False
+
+  @override
+  def __ne__(self, value: object, /) -> bool:
+    return not self==value
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.item_id),
+      hash(self.max_durability),
+      hash(self.durability),
+      hash(self._display_name),
+      hash(tuple(self.components))
+    ))
+
 class MeleeWeapon(Item):
-  def __init__(self, item_id: ItemId, display_name: str, damage_roll_bonus: DiceRollDef, bonus_damage: int, durability: int | None = None) -> None:
+  def __init__(self, item_id: ItemId.Weapon, display_name: str, damage_roll_bonus: DiceRollDef, bonus_damage: int, durability: int | None = None) -> None:
+    self.bonus_damage: int = bonus_damage
     equip_component = EquippableComponent(
       InventorySlot.WEAPON,
       [
@@ -110,8 +141,28 @@ class MeleeWeapon(Item):
 
     super().__init__(item_id, durability, display_name, [equip_component])
 
+  @property
+  @override
+  def display_name(self) -> str:
+    if (discoverable := self.getComponent(ComponentId.DISCOVERABLE)) is not None:
+      if not discoverable.discovered:
+        return discoverable.fake_name
+      else:
+        return self._display_name + f" +{self.bonus_damage}"
+    else:
+      return self._display_name+ f" +{self.bonus_damage}"
+
+class Armor(Item):
+  def __init__(self, item_id: ItemId.Armor, display_name: str, ac_bonus: int, durability: int | None = None) -> None:
+    equip_component = EquippableComponent(
+      InventorySlot.ARMOR,
+      [StatChange(Stat.AC, ac_bonus)]
+    )
+
+    super().__init__(item_id, durability, display_name, [equip_component])
+
 class Potion(Item):
-  def __init__(self, item_id: ItemId, display_name: str, effect: StatusEffect) -> None:
+  def __init__(self, item_id: ItemId.Potion, display_name: str, effect: StatusEffect) -> None:
     consume_component = ConsumableComponent(effect)
     super().__init__(item_id, 1, display_name, [consume_component, DiscoverableComponent(display_name)])
 

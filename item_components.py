@@ -2,6 +2,8 @@ import random
 from enum import Enum, auto
 from typing import cast
 
+from typing_extensions import override
+
 from effect import Effect, EffectInstance, StatChange
 from entity import Entity
 from inventory_slots import InventorySlot
@@ -17,6 +19,21 @@ class ItemComponent:
   def __init__(self, component_id: ComponentId) -> None:
     self.component_id: ComponentId = component_id
 
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, ItemComponent):
+      return self.component_id == value.component_id
+    else:
+      return False
+
+  @override
+  def __ne__(self, value: object, /) -> bool:
+    return not self==value
+
+  @override
+  def __hash__(self) -> int:
+    return hash(self.component_id)
+
 class ConsumableComponent(ItemComponent):
   def __init__(self, consume_effect: Effect):
     super().__init__(ComponentId.CONSUMABLE)
@@ -24,6 +41,20 @@ class ConsumableComponent(ItemComponent):
 
   def consume(self, target: Entity):
     _=target.addEffect(self.consume_effect)
+
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, ConsumableComponent):
+      return self.component_id == value.component_id and self.consume_effect == value.consume_effect
+    else:
+      return False
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.component_id),
+      hash(self.consume_effect)
+    ))
 
 class ThrowableComponent(ItemComponent):
   def __init__(self, throw_effect: Effect, max_throw_range: int) -> None:
@@ -33,6 +64,21 @@ class ThrowableComponent(ItemComponent):
 
   def hit(self, target: Entity):
     _=target.addEffect(self.throw_effect)
+
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, ThrowableComponent):
+      return self.component_id == value.component_id and self.throw_effect == value.throw_effect and self.max_throw_range == value.max_throw_range
+    else:
+      return False
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.component_id),
+      hash(self.throw_effect),
+      hash(self.max_throw_range)
+    ))
 
 class EquippableComponent(ItemComponent):
   def __init__(self, inventory_slot: InventorySlot, stat_changes: list[StatChange]) -> None:
@@ -50,9 +96,26 @@ class EquippableComponent(ItemComponent):
     for effect in self.applied_effects:
       target.removeEffect(effect)
 
+    self.applied_effects = []
+
   def reEquip(self, target: Entity):
     self.unequip(target)
     self.equip(target)
+
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, EquippableComponent):
+      return self.component_id == value.component_id and self.inventory_slot == value.inventory_slot and self.stat_changes==value.stat_changes
+    else:
+      return False
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.component_id),
+      hash(self.inventory_slot),
+      hash(tuple(self.stat_changes))
+    ))
 
 _unused_colors = [
     "red", "orange", "yellow", "green", "blue", "purple", "pink", "brown",
@@ -74,4 +137,18 @@ class DiscoverableComponent(ItemComponent):
   def fake_name(self):
     return self.name.replace("{color}", self.color)
 
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, DiscoverableComponent):
+      return self.component_id == value.component_id and self.name == value.name and self.color == value.color
+    else:
+      return False
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.component_id),
+      hash(self.name),
+      hash(self.color)
+    ))
 

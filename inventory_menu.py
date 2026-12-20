@@ -1,11 +1,31 @@
 import curses
 
+import msg
+from inventory_slots import InventorySlot
+from item_components import ComponentId
+from items import Item
 from player import player
 from state_switching import State
 from win_manager import inventory_window
 
 _selected: int = 0
 _scroll: int = 0
+
+RESERVED_ROWS: list[tuple[InventorySlot, str]] = [
+  (InventorySlot.WEAPON,"w"),
+  (InventorySlot.ARMOR, "a")
+]
+
+def itemDisplayStr(amount: int, item: Item, marker: str = "") -> str:
+  display_text = ""
+
+  if marker: display_text += f"({marker}) "
+  if amount > 1: display_text += f"({amount}) "
+  display_text += item.display_name + " "
+  if item.durability is not None: display_text += f"{item.durability}/{item.max_durability} "
+
+  return display_text
+
 
 def refresh():
   if not inventory_window.initialized:
@@ -21,12 +41,17 @@ def refresh():
   if pad.getmaxyx()[0] < player.inventory.unique_items:
     pad.resize(player.inventory.unique_items, inventory_window.inner_width)
 
-  for (row, (name, amount)) in enumerate(player.inventory):
-    display_text = (f"({amount}) " if amount>1 else "")+name
-    if row==_selected:
-      pad.addstr(row,0,display_text, curses.A_REVERSE)
+  for (row, (slot, marker)) in enumerate(RESERVED_ROWS):
+    attr = curses.A_REVERSE if _selected==row else 0
+    if (item := player.inventory.getItem(slot)) is not None:
+      pad.addstr(row, 0, itemDisplayStr(1, item, marker), attr)
     else:
-      pad.addstr(row,0,display_text)
+      pad.addstr(row, 0, f"({marker}) ", attr)
+
+  for (row, (item, amount)) in enumerate(player.inventory):
+    display_text = itemDisplayStr(amount, item)
+
+    pad.addstr(row+len(RESERVED_ROWS),0,display_text, curses.A_REVERSE if row+len(RESERVED_ROWS)==_selected else 0)
 
   inner_rect=inventory_window.inner_rect
   pad.noutrefresh(
@@ -49,6 +74,21 @@ def run() -> State:
       _move_up()
     elif c==curses.KEY_DOWN:
       _move_down()
+    elif c in ("\n", "\r", curses.KEY_ENTER):
+      if _selected < len(RESERVED_ROWS):
+        player.inventory.unequipItem(RESERVED_ROWS[_selected][0])
+      else:
+        item = player.inventory.getItem(InventorySlot.GENERAL, _selected-len(RESERVED_ROWS))
+        if (equippable := item.getComponent(ComponentId.EQUIPPABLE)) is not None:
+          player.inventory.equipItem(equippable.inventory_slot, item)
+          _move_up() # for last item equips
+        elif (consumable := item.getComponent(ComponentId.CONSUMABLE)) is not None:
+          consumable.consume(player)
+          if item.durability == 0:
+            player.inventory.removeItem(InventorySlot.GENERAL, item)
+          _move_up() # for last item equips
+        else:
+          msg.queueMessage(f"{item.display_name} cannot be used in any way")
     elif c=='\t':
       return State.STAT
     elif c==curses.KEY_EXIT:
@@ -57,7 +97,7 @@ def run() -> State:
 def _move_down():
   global _selected, _scroll
 
-  _selected=(_selected+1)%player.inventory.unique_items
+  _selected=(_selected+1)%(player.inventory.unique_items+len(RESERVED_ROWS))
 
   # scroll window if selecting an element outside of it
   if _selected-_scroll>inventory_window.inner_height-1:
@@ -70,13 +110,13 @@ def _move_down():
 def _move_up():
   global _selected, _scroll
 
-  _selected=(_selected-1)%player.inventory.unique_items
+  _selected=(_selected-1)%(player.inventory.unique_items+len(RESERVED_ROWS))
 
   # scroll window if selecting an element outside of it
   if _selected-_scroll<0:
     _scroll-=1
 
   # handle scroll on wraparound
-  if _selected==player.inventory.unique_items-1:
-    _scroll=_selected-inventory_window.inner_height+1
+  if _selected==(player.inventory.unique_items+len(RESERVED_ROWS))-1:
+    _scroll=max(0, _selected-inventory_window.inner_height+1)
 

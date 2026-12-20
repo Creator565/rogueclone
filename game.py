@@ -6,8 +6,11 @@ import msg
 from board import Board
 from effect import DamageEffect, HealEffect
 from gdefs import Vec2
+from inventory_slots import InventorySlot
+from items import Armor, ItemId, MeleeWeapon
 from player import player
 from state_switching import State
+from stats import DiceRollDef
 from status_effects import RegenStatusEffect
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
@@ -40,6 +43,11 @@ def init():
 
   start_pos = levels[current_level].entrace_pos
   player.setBoard(levels[current_level], start_pos.y, start_pos.x)
+
+  starting_weapon = MeleeWeapon(ItemId.Weapon.MACE, "Mace", DiceRollDef(d4=1), 0)
+  starting_armor = Armor(ItemId.Armor.RING, "Ring armor", 3)
+  player.inventory.addItem(InventorySlot.WEAPON, starting_weapon)
+  player.inventory.addItem(InventorySlot.ARMOR, starting_armor)
   player.on_turn_start()
 
 def refresh():

@@ -137,13 +137,13 @@ def populateEnemies(start_pos: Vec2, board: list[list[Cell | None]], points: int
 
       # create and add enemy to list
       enemy = EnemyFactory.createEnemy(enemy_poss[2])
-      enemies.append(enemy)
       points-=enemy_poss[0]
 
       # find random valid spot to place enemy
       # valid is a empty or path spot with no other entity
       # that isn't too close to the start
-      while True:
+      # give up after 2000 attempts
+      for _ in range(2000):
         y = random.randrange(0, BOARD_HEIGHT)
         x = random.randrange(0, BOARD_WIDTH)
 
@@ -157,6 +157,9 @@ def populateEnemies(start_pos: Vec2, board: list[list[Cell | None]], points: int
           enemy.x = x
           enemy.y = y
           break
+      else:
+        continue
+      enemies.append(enemy) # only add enemy if it actually got placed
 
   return enemies
 

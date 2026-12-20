@@ -1,17 +1,17 @@
 ---
 id: TASK-5
 title: Implement inventory
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-19T00:00:40Z'
-updated_date: '2026-12-19T00:15:44Z'
+updated_date: '2026-12-20T23:15:41Z'
 labels: []
 milestone: m-0
 dependencies:
   - TASK-6
 priority: medium
 type: feature
-ordinal: 5000
+ordinal: 9000
 ---
 
 ## Description

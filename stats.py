@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Literal, overload
 
+from typing_extensions import override
+
 
 def clamp(val: int, low_bound: int, high_bound: int) -> int:
   return max(low_bound, min(high_bound, val))
@@ -68,6 +70,21 @@ class DiceRollDef:
       d16 = self.d16 - other.d16,
       d20 = self.d20 - other.d20,
     )
+
+  def __neg__(self):
+    return DiceRollDef(-self.d4,-self.d6,-self.d8,-self.d10,-self.d12,-self.d16,-self.d20)
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      self.d4,
+      self.d6,
+      self.d8,
+      self.d10,
+      self.d12,
+      self.d16,
+      self.d20
+    ))
 
 @dataclass
 class Stats:

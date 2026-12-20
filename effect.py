@@ -57,7 +57,7 @@ class EffectInstance:
   def name(self): return self.effect.name
 
   def on_turn_end(self, target: Entity):
-    self.effect.on_effect_end(target)
+    self.effect.on_turn_end(target)
     self.turns_passed += 1
 
   @override
@@ -100,6 +100,13 @@ class StatChange(Effect):
   @override
   def __ne__(self, value: object, /) -> bool:
     return not self==value
+
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.stat),
+      hash(self.change)
+    ))
 
 class HealEffect(Effect):
   def __init__(self, lvl: int):
