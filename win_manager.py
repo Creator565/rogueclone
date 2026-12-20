@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 import curses
 
 from gdefs import Rect, Vec2
@@ -80,6 +81,24 @@ class Window:
 
       curses.doupdate()
 
+  def centerMessage(self, messages: str | Iterable[str]):
+    if not self.initialized:
+      raise RuntimeError("Tried display centered message before initialization")
+    assert(self.inner_window is not None)
+
+    messages = (messages,) if isinstance(messages, str) else tuple(messages)
+
+    pady = (self.inner_height-len(messages))//2
+
+    self.inner_window.erase()
+    for message in messages:
+      padx = (self.inner_width-len(message))//2
+
+      self.inner_window.addstr(pady, padx, message)
+      pady+=1
+
+    self.inner_window.refresh()
+    while self.inner_window.get_wch() not in (' ', '\n', '\r', curses.KEY_ENTER): ...
 
 game_window = Window()
 inventory_window = Window()
@@ -98,6 +117,10 @@ def init():
   # inventory needs pad so we replace
   inventory_window.inner_window=curses.newpad(inventory_window.inner_height, inventory_window.inner_width)
   inventory_window.inner_window.keypad(True)
+
+  # same for stat
+  stat_window.inner_window=curses.newpad(25, stat_window.inner_width)
+  stat_window.inner_window.keypad(True)
 
 
 def updateSizes():

@@ -9,7 +9,7 @@ _scroll: int = 0
 
 def refresh():
   if not inventory_window.initialized:
-    raise RuntimeError("Tried running refresh before initializing inventory")
+    raise RuntimeError("Tried running refresh before initializing inventory_window")
   assert(inventory_window.inner_window is not None and inventory_window.outer_window is not None)
 
   inventory_window.border()
@@ -39,7 +39,7 @@ def refresh():
 
 def run() -> State:
   if not inventory_window.initialized:
-    raise RuntimeError("Tried running refresh before initializing inventory")
+    raise RuntimeError("Tried running inventory_menu before initializing inventory_window")
   assert(inventory_window.inner_window is not None and inventory_window.outer_window is not None)
 
   while True:
@@ -49,8 +49,10 @@ def run() -> State:
       _move_up()
     elif c==curses.KEY_DOWN:
       _move_down()
-    elif c=='\t' or c==curses.KEY_EXIT:
-        return State.GAME
+    elif c=='\t':
+      return State.STAT
+    elif c==curses.KEY_EXIT:
+      return State.GAME
 
 def _move_down():
   global _selected, _scroll

@@ -74,18 +74,16 @@ def run() -> State:
           current_level+=1
           player.setBoard(levels[current_level])
         else:
-          # TODO: kill player for being greedy
-          msg.queueMessage("You are a greedy")
-          msg.displayMessages()
+          game_window.centerMessage("Your greed sickens me")
+          player.die()
 
       elif player.pos==levels[current_level].entrace_pos:
         if current_level > 0:
           current_level-=1
           player.setBoard(levels[current_level])
         else:
-          # TODO: kill player for being a coward, unless they have the medallion
-          msg.queueMessage("You are a coward")
-          msg.displayMessages()
+          game_window.centerMessage("Your cowardice will not be tolerated")
+          player.die()
 
     elif c=="q":
       if msg.askInput("Do you want to quit(y/N)?").lower().strip() in ("y", "yes"):
@@ -95,4 +93,7 @@ def run() -> State:
 
     elif c=="\t":
       return State.INVENTORY
+
+    elif c=="K":
+      player.die()
 

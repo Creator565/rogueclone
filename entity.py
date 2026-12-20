@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TYPE_CHECKING, overload
@@ -7,7 +8,6 @@ from typing import TYPE_CHECKING, overload
 from gdefs import Vec2
 
 if TYPE_CHECKING:
-  from board import Board
   from cells import CellType
   from effect import Effect
 
@@ -21,11 +21,11 @@ class Stat(Enum):
 
 @dataclass
 class Stats:
+  level: int=0
   health: int=0
   max_health: int=0
   ac: int=0
   strenght: int=0
-  level: int=0
 
   def applyChange(self, stat: Stat, change: int):
     match stat:
@@ -66,7 +66,7 @@ class Stats:
       case Stat.LEVEL:
         self.level=newval
 
-class Entity:
+class Entity(ABC):
   def __init__(self, y: int, x: int, cell_type: CellType):
     self.stats: Stats = Stats()
     self.effects: list[Effect] = []
@@ -82,6 +82,15 @@ class Entity:
   @y.setter
   def y(self, value: int): self.pos.y = value
 
+
+  def applyStatChange(self, stat: Stat, change: int):
+    self.stats.applyChange(stat, change)
+    if self.stats.health==0: self.die()
+  def getStat(self, stat: Stat) -> int:
+    return self.stats.getStat(stat)
+  def setStat(self, stat: Stat, newval: int):
+    self.stats.setStat(stat, newval)
+    if self.stats.health==0: self.die()
 
   def addEffect(self, effect: Effect):
     effect.on_effect_start(self)
@@ -107,4 +116,6 @@ class Entity:
   def on_turn_end(self):
     for effect in self.effects:
       effect.on_turn_end(self)
+
+  def die(self): ...
 

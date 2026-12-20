@@ -10,9 +10,11 @@ from entity import Entity, Stat
 
 
 class Effect(ABC):
-  def __init__(self, lvl: int | None, duration: int | Literal["infinite", "instant"], visible: bool):
+  def __init__(self, lvl: int | None, duration: int | Literal["infinite", "instant"], visible: bool = False, name: str | None = None):
     self.duration: int | Literal["infinite", "instant"] = duration
     self.lvl: int | None = lvl
+    self.visible: bool = visible
+    self.name: str | None = name
 
   def on_effect_start(self, target: Entity) -> None: pass
   def on_turn_start(self, target: Entity) -> None: pass
@@ -36,10 +38,10 @@ class StatChange(Effect):
 
   @override
   def on_effect_start(self, target: Entity):
-    target.stats.applyChange(self.stat, self.change)
+    target.applyStatChange(self.stat, self.change)
   @override
   def on_effect_end(self, target: Entity):
-    target.stats.applyChange(self.stat, -self.change)
+    target.applyStatChange(self.stat, -self.change)
 
   @override
   def __eq__(self, value: object, /) -> bool:
@@ -53,10 +55,19 @@ class StatChange(Effect):
 
 class HealEffect(Effect):
   def __init__(self, lvl: int):
-    super().__init__(lvl, "instant", False)
+    super().__init__(lvl, "instant")
 
   @override
   def on_effect_start(self, target: Entity) -> None:
     if self.lvl:
-      target.stats.applyChange(Stat.HEALTH, self.lvl*4)
+      target.applyStatChange(Stat.HEALTH, self.lvl)
+
+class DamageEffect(Effect):
+  def __init__(self, lvl: int):
+    super().__init__(lvl, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    if self.lvl:
+      target.applyStatChange(Stat.HEALTH, -self.lvl)
 

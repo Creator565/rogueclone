@@ -1,20 +1,29 @@
+import sys
 from typing import Literal, cast, final
+
+from typing_extensions import override
 
 from board import Board
 from cells import Cell, CellType
-from entity import Entity
+from entity import Entity, Stats
 from inventory import Inventory
+from win_manager import game_window
 
 
 @final
 class Player(Entity):
-  def __init__(self, y: int, x: int):
-    super().__init__(y, x, CellType.PLAYER)
+  def __init__(self):
+    super().__init__(0, 0, CellType.PLAYER)
 
+    self.stats = Stats(1, 15, 15, 2, 5)
     self._board: Board | None = None
     self.inventory = Inventory()
 
   def setBoard(self, board: Board, new_y: int | None = None, new_x: int | None = None):
+    if self._board:
+      # remove self from the previous board
+      cast(Cell, self._board[self.y][self.x]).entity_cell=None
+
     self._board = board
 
     if new_y: self.y = new_y
@@ -45,4 +54,12 @@ class Player(Entity):
       return True
     return False
 
-player = Player(0,0)
+  @override
+  def die(self):
+    assert(game_window.inner_window is not None)
+
+    game_window.centerMessage(("You died", f"Score: {0}", f"High score: {0}"))
+
+    sys.exit(0)
+
+player = Player()

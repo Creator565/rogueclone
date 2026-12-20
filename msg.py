@@ -36,7 +36,7 @@ def _displayMessage():
   # blocking sleep until the user goes to the next message
   # this intentionally stops anything else from eating the input
   # effectively pausing the game just like in rouge
-  while msg_window.inner_window.get_wch() not in ('\n', '\r', curses.KEY_ENTER): ...
+  while msg_window.inner_window.get_wch() not in (' ', '\n', '\r', curses.KEY_ENTER): ...
 
 def displayMessages(max: int | None = None):
   if not msg_window.initialized:

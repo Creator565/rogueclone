@@ -11,9 +11,9 @@ class StatusEffectId(Enum):
   REGENERATION = auto()
 
 class StatusEffect(Effect, ABC):
-  def __init__(self, status_id: StatusEffectId, lvl: int, duration: int):
+  def __init__(self, status_id: StatusEffectId, lvl: int, duration: int, name: str):
     self.status_id: StatusEffectId = status_id
-    super().__init__(lvl, duration, True)
+    super().__init__(lvl, duration, True, name)
 
   @override
   def __eq__(self, value: object, /) -> bool:
@@ -24,10 +24,10 @@ class StatusEffect(Effect, ABC):
 
 class RegenStatusEffect(StatusEffect):
   def __init__(self, lvl: int, duration: int):
-    super().__init__(StatusEffectId.REGENERATION, lvl, duration)
+    super().__init__(StatusEffectId.REGENERATION, lvl, duration, "Regeneration")
 
   @override
   def on_turn_start(self, target: Entity) -> None:
     if self.lvl:
-      target.stats.applyChange(Stat.HEALTH, self.lvl//2)
+      target.applyStatChange(Stat.HEALTH, self.lvl//2)
 

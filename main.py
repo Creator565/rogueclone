@@ -3,6 +3,7 @@ from curses import window, wrapper
 
 import game
 import inventory_menu
+import stat_menu
 import win_manager
 from state_switching import State
 
@@ -23,6 +24,7 @@ def main(stdscr: window):
   game.init()
 
   inventory_menu.refresh()
+  stat_menu.refresh()
   game.refresh()
 
   current_state: State = State.GAME
@@ -30,6 +32,7 @@ def main(stdscr: window):
     match current_state:
       case State.GAME: current_state = game.run()
       case State.INVENTORY: current_state = inventory_menu.run()
+      case State.STAT: current_state = stat_menu.run()
       case State.EXIT: return
 
 wrapper(main)
