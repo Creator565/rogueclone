@@ -1,14 +1,15 @@
+import random
 import sys
 from typing import Literal, cast, final
 
 from typing_extensions import override
 
-from board import Board
+import msg
 from cells import Cell, CellType
 from effect import Effect, EffectInstance
 from entity import Entity
 from inventory import Inventory
-from stats import Stats
+from stats import D20, DiceRollDef, Stat, Stats
 from win_manager import game_window
 
 
@@ -17,26 +18,17 @@ class Player(Entity):
   def __init__(self):
     super().__init__(0, 0, CellType.PLAYER)
 
-    self.stats = Stats(1, 15, 15, 2, 5)
-    self._board: Board | None = None
+    self.stats = Stats(DiceRollDef(d4=1), 1, 15, 15, 10, 5)
     self.inventory = Inventory()
 
-  def setBoard(self, board: Board, new_y: int | None = None, new_x: int | None = None):
-    if self._board:
-      # remove self from the previous board
-      cast(Cell, self._board[self.y][self.x]).entity_cell=None
-
-    self._board = board
-
-    if new_y: self.y = new_y
-    if new_x: self.x = new_x
-
-    cast(Cell, self._board[self.y][self.x]).entity_cell=self
 
   def move(self, dx: Literal[0,1,-1], dy: Literal[0,1,-1]) -> bool:
     """Moves the player up to 1 cell in any direction, return True if movement succeded"""
     if self._board is None:
       raise RuntimeError("Tried moving player before assigning board")
+
+    if random.uniform(0,1) < 0.066: # heal ~ once every 15 moves
+      self.applyStatChange(Stat.HEALTH, 1)
 
     ny=self.y+dy
     nx=self.x+dx
@@ -44,6 +36,22 @@ class Player(Entity):
       return False
 
     if (c := self._board[ny][nx]) is not None:
+      if (enemy := c.entity_cell) is not None:
+        attack = D20.roll()
+        if attack == 20:
+          damage = self.stats.damage_roll.roll()+self.stats.damage_roll.roll()
+          damage += self.stats.strenght
+          msg.queueMessage(f"You critically hit the {enemy.display_name} for {damage} hp")
+        elif attack+self.stats.strenght >= player.stats.ac:
+          damage = self.stats.damage_roll.roll()
+          damage += self.stats.strenght
+          msg.queueMessage(f"You hit the {enemy.display_name} for {damage} hp")
+        else:
+          damage = 0
+          msg.queueMessage(f"You missed the {enemy.display_name}")
+
+        enemy.applyStatChange(Stat.HEALTH, -damage)
+
       if not c.traversable: return False
 
       # move player entity on board

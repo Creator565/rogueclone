@@ -1,18 +1,17 @@
 import curses
 import os
 import random
-import sys
 
-from effect import DamageEffect, HealEffect
 import msg
 from board import Board
+from effect import DamageEffect, HealEffect
 from gdefs import Vec2
 from player import player
 from state_switching import State
 from status_effects import RegenStatusEffect
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
-LEVEL_COUNT = 5
+LEVEL_COUNT = 10
 
 levels: list[Board] = []
 current_level: int = 0
@@ -24,7 +23,7 @@ def init():
 
   text="Generating levels"
 
-  padx = (game_window.inner_width-(len(text)+5))//2
+  padx = (game_window.inner_width-(len(text)+LEVEL_COUNT))//2
   pady = (game_window.inner_height-1)//2
 
   game_window.inner_window.addstr(pady, padx, text)
@@ -41,6 +40,7 @@ def init():
 
   start_pos = levels[current_level].entrace_pos
   player.setBoard(levels[current_level], start_pos.y, start_pos.x)
+  player.on_turn_start()
 
 def refresh():
   if game_window.inner_window is None:
@@ -51,49 +51,60 @@ def refresh():
 
   game_window.refresh()
 
-def start_turn():
+def startTurn():
+  for enemy in levels[current_level].enemies:
+    enemy.on_turn_end()
+
   player.on_turn_start()
 
-def end_turn():
+def endTurn():
   player.on_turn_end()
+
+  for enemy in levels[current_level].enemies:
+    if enemy.dead:
+      levels[current_level].enemies.remove(enemy)
+      msg.queueMessage(f"You killed the {enemy.display_name}")
+
+  msg.displayMessages()
+
+  for enemy in levels[current_level].enemies:
+    enemy.on_turn_start()
+
+def advanceTurn():
+  endTurn()
+  startTurn()
 
 def run() -> State:
   global current_level
   if game_window.inner_window is None:
     raise RuntimeError("Tried running game menu before initialization")
 
-  start_turn()
   while True:
     refresh()
     c = game_window.inner_window.get_wch()
 
     if c==curses.KEY_UP or c=="w":
       _=player.move(0,-1)
-      end_turn()
-      start_turn()
+      advanceTurn()
 
     elif c==curses.KEY_DOWN or c=="s":
       _=player.move(0,1)
-      end_turn()
-      start_turn()
+      advanceTurn()
 
     elif c==curses.KEY_LEFT or c=="a":
       _=player.move(-1,0)
-      end_turn()
-      start_turn()
+      advanceTurn()
 
     elif c==curses.KEY_RIGHT or c=="d":
       _=player.move(1,0)
-      end_turn()
-      start_turn()
+      advanceTurn()
 
     elif c in ("\n", "\r", curses.KEY_ENTER):
       if player.pos==levels[current_level].exit_pos:
         if current_level < LEVEL_COUNT-1:
           current_level+=1
           player.setBoard(levels[current_level])
-          end_turn()
-          start_turn()
+          advanceTurn()
         else:
           game_window.centerMessage("Your greed sickens me")
           player.die()
@@ -102,8 +113,7 @@ def run() -> State:
         if current_level > 0:
           current_level-=1
           player.setBoard(levels[current_level])
-          end_turn()
-          start_turn()
+          advanceTurn()
         else:
           game_window.centerMessage("Your cowardice will not be tolerated")
           player.die()

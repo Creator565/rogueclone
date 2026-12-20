@@ -17,7 +17,10 @@ class Board:
     self.board: list[list[Cell | None]] = [[None] * BOARD_WIDTH for _ in range(BOARD_HEIGHT)] # comprehension to avoid references
 
     self.entrace_pos = start_pos
-    self.exit_pos = populateBoard(self.board, start_pos, points)
+    self.exit_pos, self.enemies = populateBoard(self.board, start_pos, points)
+    # update board reference for all enemies
+    for enemy in self.enemies:
+      enemy.setBoard(self)
 
   @property
   def height(self): return BOARD_HEIGHT

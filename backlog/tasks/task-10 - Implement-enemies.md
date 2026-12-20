@@ -1,17 +1,17 @@
 ---
 id: TASK-10
 title: Implement enemies
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-19T18:13:45Z'
-updated_date: '2026-12-19T18:14:38Z'
+updated_date: '2026-12-20T17:41:42Z'
 labels: []
 milestone: m-0
 dependencies:
   - TASK-9
 priority: medium
 type: feature
-ordinal: 9000
+ordinal: 5000
 ---
 
 ## Description

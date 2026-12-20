@@ -8,12 +8,41 @@ from entity import Entity
 class CellType(Enum):
   EMPTY=auto()
   WALL=auto()
+  PATH=auto()
+
   STAIRS_UP=auto()
   STAIR_DOWN=auto()
-  PLAYER=auto()
-  LOOT=auto()
-  PATH=auto()
   DOOR=auto()
+
+  LOOT=auto()
+  PLAYER=auto()
+
+  AQUATOR=auto()
+  BAT=auto()
+  CENTAUR=auto()
+  DRAGON=auto()
+  EMU=auto()
+  VENUS_FLYTRAP=auto()
+  GRIFFIN=auto()
+  HOB_GOBLIN=auto()
+  ICE_MONSTER=auto()
+  JABBERWOCK=auto()
+  KESTREL=auto()
+  LEPRECHAUN=auto()
+  MEDUSA=auto()
+  NYMPH=auto()
+  ORC=auto()
+  PHANTOM=auto()
+  QUAGGA=auto()
+  RATTLESNAKE=auto()
+  SNAKE=auto()
+  TROLL=auto()
+  BLACK_UNICORN=auto()
+  VAMPIRE=auto()
+  WRAITH=auto()
+  XEROC=auto()
+  YETI=auto()
+  ZOMBIE=auto()
 
   @property
   def celldef(self): return CELLDEFS[self]
@@ -32,7 +61,33 @@ CELLDEFS: dict[CellType, CellDef]={
   CellType.PLAYER: CellDef("@"),
   CellType.LOOT: CellDef("*"),
   CellType.PATH: CellDef("=", discoverable=False),
-  CellType.DOOR: CellDef("+", discoverable=False)
+  CellType.DOOR: CellDef("+", discoverable=False),
+  CellType.AQUATOR: CellDef("A", traversable=False),
+  CellType.BAT: CellDef("B", traversable=False),
+  CellType.CENTAUR: CellDef("C", traversable=False),
+  CellType.DRAGON: CellDef("D", traversable=False),
+  CellType.EMU: CellDef("E", traversable=False),
+  CellType.VENUS_FLYTRAP: CellDef("V", traversable=False),
+  CellType.GRIFFIN: CellDef("G", traversable=False),
+  CellType.HOB_GOBLIN: CellDef("H", traversable=False),
+  CellType.ICE_MONSTER: CellDef("I", traversable=False),
+  CellType.JABBERWOCK: CellDef("J", traversable=False),
+  CellType.KESTREL: CellDef("K", traversable=False),
+  CellType.LEPRECHAUN: CellDef("L", traversable=False),
+  CellType.MEDUSA: CellDef("M", traversable=False),
+  CellType.NYMPH: CellDef("N", traversable=False),
+  CellType.ORC: CellDef("O", traversable=False),
+  CellType.PHANTOM: CellDef("P", traversable=False),
+  CellType.QUAGGA: CellDef("Q", traversable=False),
+  CellType.RATTLESNAKE: CellDef("R", traversable=False),
+  CellType.SNAKE: CellDef("S", traversable=False),
+  CellType.TROLL: CellDef("T", traversable=False),
+  CellType.BLACK_UNICORN: CellDef("B", traversable=False),
+  CellType.VAMPIRE: CellDef("V", traversable=False),
+  CellType.WRAITH: CellDef("W", traversable=False),
+  CellType.XEROC: CellDef("X", traversable=False),
+  CellType.YETI: CellDef("Y", traversable=False),
+  CellType.ZOMBIE: CellDef("Z", traversable=False),
 }
 
 class Cell:

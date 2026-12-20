@@ -1,24 +1,28 @@
 from __future__ import annotations
 
-from abc import ABC
-from typing import TYPE_CHECKING, overload
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING, cast, overload
 
 from effect import EffectInstance
 from gdefs import Vec2
-from stats import Stat, Stats
+from stats import DiceRollDef, Stat, Stats
 
 if TYPE_CHECKING:
-  from cells import CellType
+  from board import Board
+  from cells import Cell, CellType
   from effect import Effect
 
 
 
 class Entity(ABC):
-  def __init__(self, y: int, x: int, cell_type: CellType):
-    self.stats: Stats = Stats()
+  def __init__(self, y: int, x: int, cell_type: CellType, display_name: str = ""):
+    self.display_name: str = display_name
+    self.stats: Stats = Stats(DiceRollDef(d20=1))
     self.effects: list[EffectInstance] = []
     self.pos: Vec2 = Vec2(y,x)
     self.cell_type: CellType = cell_type
+    self.dead: bool = False
+    self._board: Board | None = None
 
   @property
   def x(self): return self.pos.x
@@ -73,5 +77,20 @@ class Entity(ABC):
     for effect in rem_list:
       self.removeEffect(effect)
 
+  def setBoard(self, board: Board, new_y: int | None = None, new_x: int | None = None):
+    if self._board:
+      # remove self from the previous board
+      # guaranteed to exists since this entity was there before but can't cast because of circular imports
+      self._board[self.y][self.x].entity_cell=None  # pyright: ignore[reportOptionalMemberAccess]
+
+    self._board = board
+
+    if new_y: self.y = new_y
+    if new_x: self.x = new_x
+
+    # assume it exists since the user passed in the coordinates themselves
+    self._board[self.y][self.x].entity_cell=self  # pyright: ignore[reportOptionalMemberAccess]
+
+  @abstractmethod
   def die(self): ...
 

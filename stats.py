@@ -1,3 +1,4 @@
+import random
 from dataclasses import dataclass
 from enum import Enum, auto
 
@@ -13,7 +14,37 @@ class Stat(Enum):
   LEVEL = auto()
 
 @dataclass
+class DiceRollDef:
+  d4: int = 0
+  d6: int = 0
+  d8: int = 0
+  d10: int = 0
+  d12: int = 0
+  d16: int = 0
+  d20: int = 0
+
+  def roll(self):
+    total = 0
+    for _ in range(self.d4):
+      total+=random.randint(1,4)
+    for _ in range(self.d6):
+      total+=random.randint(1,6)
+    for _ in range(self.d8):
+      total+=random.randint(1,8)
+    for _ in range(self.d10):
+      total+=random.randint(1,10)
+    for _ in range(self.d12):
+      total+=random.randint(1,12)
+    for _ in range(self.d16):
+      total+=random.randint(1,16)
+    for _ in range(self.d20):
+      total+=random.randint(1,20)
+
+    return total
+
+@dataclass
 class Stats:
+  damage_roll: DiceRollDef
   level: int=0
   health: int=0
   max_health: int=0
@@ -59,3 +90,6 @@ class Stats:
         self.strenght=newval
       case Stat.LEVEL:
         self.level=newval
+
+D8 = DiceRollDef(d8=1)
+D20 = DiceRollDef(d20=1)

@@ -11,12 +11,12 @@ def queueMessage(msg: str):
   _queue.append(msg)
 
 def _repairBorder():
-  if game_window.inner_window is None:
+  if game_window.inner_window is None or game_window.outer_window is None:
     raise RuntimeError("Tried running _repairBorder before initializing game_window")
 
   game_window.border()
   # game_window.inner_window.noutrefresh()
-  game_window.refresh()
+  game_window.outer_window.refresh()
 
 def _displayMessage():
   if not msg_window.initialized:
@@ -41,6 +41,8 @@ def _displayMessage():
 def displayMessages(max: int | None = None):
   if not msg_window.initialized:
       raise RuntimeError("Tried calling displayMessages before msg_window was initialized")
+
+  if len(_queue)==0: return
 
   displayed=0
   while len(_queue) > 0 and ((displayed<max) if max else True):

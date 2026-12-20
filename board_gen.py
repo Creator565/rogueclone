@@ -2,8 +2,9 @@ import random
 from math import inf
 from typing import cast
 
-from a_star import a_star
+from a_star import a_star, manhattan
 from cells import Cell, CellType
+from enemies import ENEMY_REGISTRY, Enemy, EnemyFactory
 from gdefs import Vec2
 from perlin_noise import PerlinNoise  # first python implementation i found online
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
@@ -126,16 +127,52 @@ def genPaths(board: list[list[Cell | None]], rooms: list[list[Vec2]]):
     board[start_node.y][start_node.x] = Cell(CellType.DOOR)
     board[end_node.y][end_node.x] = Cell(CellType.DOOR)
 
+def populateEnemies(start_pos: Vec2, board: list[list[Cell | None]], points: int):
+  enemies: list[Enemy] = []
+  while points > 0:
+    for enemy_poss in ENEMY_REGISTRY:
+      if enemy_poss[0] > points: continue
+
+      if random.uniform(0,1) > enemy_poss[1]: continue
+
+      # create and add enemy to list
+      enemy = EnemyFactory.createEnemy(enemy_poss[2])
+      enemies.append(enemy)
+      points-=enemy_poss[0]
+
+      # find random valid spot to place enemy
+      # valid is a empty or path spot with no other entity
+      # that isn't too close to the start
+      while True:
+        y = random.randrange(0, BOARD_HEIGHT)
+        x = random.randrange(0, BOARD_WIDTH)
+
+        if (
+            (cell := board[y][x]) is not None and
+            (cell.base_cell == CellType.EMPTY or cell.base_cell == CellType.PATH) and
+            cell.entity_cell is None and
+            manhattan(Vec2(y,x), start_pos) > 7
+          ):
+          cast(Cell, board[y][x]).entity_cell = enemy
+          enemy.x = x
+          enemy.y = y
+          break
+
+  return enemies
+
+
 # board is not a Board to avoid the annoying cycling import
-def populateBoard(board: list[list[Cell | None]], start_pos: Vec2, points: int) -> Vec2:
+def populateBoard(board: list[list[Cell | None]], start_pos: Vec2, points: int) -> tuple[Vec2, list[Enemy]]:
   """
   Directly populates the board that's passed in with rooms, paths, enemies and loot
   points determines the difficulty of enemies and the quality of loot.
-  Returns the position of the generated down stairs
+  Returns the position of the generated down stairs and the list of the enemies on the level
   """
   rooms=genRooms(board, start_pos)
   board[start_pos.y][start_pos.x] = Cell(CellType.STAIRS_UP)
   genPaths(board, rooms)
+  enemies=populateEnemies(start_pos, board, points)
+
 
   while True:
     y = random.randrange(0, BOARD_HEIGHT)
@@ -143,6 +180,6 @@ def populateBoard(board: list[list[Cell | None]], start_pos: Vec2, points: int) 
 
     if (cell := board[y][x]) is not None and cell.base_cell == CellType.EMPTY:
       board[y][x] = Cell(CellType.STAIR_DOWN)
-      return Vec2(y,x)
+      return (Vec2(y,x), enemies)
 
 

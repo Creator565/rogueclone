@@ -15,6 +15,8 @@ def reconstruct_path(came_from: dict[Vec2, Vec2], current: Vec2) -> list[Vec2]:
   while current in came_from:
     current = came_from[current]
     total_path.append(current)
+
+  total_path.reverse()
   return total_path
 
 def a_star(start: Vec2, end: Vec2, cost: Callable[[Vec2], float]) -> list[Vec2] | None:
