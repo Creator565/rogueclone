@@ -1,5 +1,5 @@
 import curses
-from typing import final, overload
+from typing import cast, final, overload
 
 from board_gen import populateBoard
 from cells import Cell
@@ -18,9 +18,13 @@ class Board:
 
     self.entrace_pos = start_pos
     self.exit_pos, self.enemies = populateBoard(self.board, start_pos, points)
+
     # update board reference for all enemies
     for enemy in self.enemies:
       enemy.setBoard(self)
+
+    # entrance is always revealed
+    self.floodDiscover(self.entrace_pos)
 
   @property
   def height(self): return BOARD_HEIGHT
@@ -54,7 +58,7 @@ class Board:
 
     for y in range(BOARD_HEIGHT):
       for x in range(BOARD_WIDTH):
-        if (cell := self.board[y][x]) is not None:
+        if (cell := self.board[y][x]) is not None and cell.discovered:
           try:
             game_window.inner_window.addch(y,x,cell.char)
           except curses.error:
@@ -63,4 +67,23 @@ class Board:
   def refresh(self):
     self.noutrefresh()
     game_window.refresh()
+
+  # flood fill map discovery
+  def floodDiscover(self, pos: Vec2):
+
+    discover_queue: list[Vec2] = [pos]
+    # the cell that's being discovered will discover neighbors regardless of it's discoverability
+    discover_queue+=[Vec2(pos.y-1, pos.x),Vec2(pos.y, pos.x-1),Vec2(pos.y+1, pos.x),Vec2(pos.y, pos.x+1)]
+
+    while discover_queue:
+      p = discover_queue.pop(0)
+
+      if not (0 <= p.y < BOARD_HEIGHT and 0 <= p.x < BOARD_WIDTH): continue
+      if self.board[p.y][p.x] is None: continue
+      if cast(Cell, self.board[p.y][p.x]).discovered: continue
+
+      cast(Cell, self.board[p.y][p.x]).discovered = True
+
+      if cast(Cell, self.board[p.y][p.x]).discoverable:
+        discover_queue+=[Vec2(p.y-1, p.x),Vec2(p.y, p.x-1),Vec2(p.y+1, p.x),Vec2(p.y, p.x+1)]
 

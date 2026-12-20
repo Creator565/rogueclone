@@ -4,6 +4,7 @@ title: Implement loot generation
 status: To Do
 assignee: []
 created_date: '2026-12-19T18:16:13Z'
+updated_date: '2026-12-20T01:18:35Z'
 labels: []
 milestone: m-0
 dependencies:
@@ -12,6 +13,7 @@ dependencies:
   - TASK-6
   - TASK-9
 priority: medium
+type: feature
 ordinal: 10000
 ---
 

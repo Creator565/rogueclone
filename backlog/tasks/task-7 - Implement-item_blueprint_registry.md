@@ -4,9 +4,8 @@ title: Implement item_blueprint_registry
 status: To Do
 assignee: []
 created_date: '2026-12-19T00:09:18Z'
-updated_date: '2026-12-19T00:15:59Z'
+updated_date: '2026-12-20T18:07:54Z'
 labels: []
-milestone: m-0
 dependencies:
   - TASK-6
 priority: medium

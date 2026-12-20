@@ -12,6 +12,7 @@ class Stat(Enum):
   AC = auto()
   STRENGHT = auto()
   LEVEL = auto()
+  DAMAGE_BONUS = auto()
 
 @dataclass
 class DiceRollDef:
@@ -50,6 +51,7 @@ class Stats:
   max_health: int=0
   ac: int=0
   strenght: int=0
+  damage_bonus: int = 0
 
   def applyChange(self, stat: Stat, change: int):
     match stat:
@@ -64,6 +66,8 @@ class Stats:
         self.strenght+=change
       case Stat.LEVEL:
         self.level+=change
+      case Stat.DAMAGE_BONUS:
+        self.damage_bonus+=change
 
   def getStat(self, stat: Stat) -> int:
     match stat:
@@ -77,6 +81,8 @@ class Stats:
         return self.strenght
       case Stat.LEVEL:
         return self.level
+      case Stat.DAMAGE_BONUS:
+        return self.damage_bonus
 
   def setStat(self, stat: Stat, newval: int):
     match stat:
@@ -90,6 +96,8 @@ class Stats:
         self.strenght=newval
       case Stat.LEVEL:
         self.level=newval
+      case Stat.DAMAGE_BONUS:
+        self.damage_bonus=newval
 
 D8 = DiceRollDef(d8=1)
 D20 = DiceRollDef(d20=1)

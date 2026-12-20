@@ -92,11 +92,11 @@ class Enemy(Entity, ABC):
           attack = D20.roll()
           if attack == 20:
             damage = self.stats.damage_roll.roll()+self.stats.damage_roll.roll()
-            damage += self.stats.strenght
+            damage += self.stats.damage_bonus
             msg.queueMessage(f"The {self.display_name} critically hit you for {damage} hp")
           elif attack+self.stats.strenght >= player.stats.ac:
             damage = self.stats.damage_roll.roll()
-            damage += self.stats.strenght
+            damage += self.stats.damage_bonus
             msg.queueMessage(f"The {self.display_name} hit you for {damage} hp")
           else:
             damage = 0

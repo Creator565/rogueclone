@@ -21,7 +21,6 @@ class Player(Entity):
     self.stats = Stats(DiceRollDef(d4=1), 1, 15, 15, 10, 5)
     self.inventory = Inventory()
 
-
   def move(self, dx: Literal[0,1,-1], dy: Literal[0,1,-1]) -> bool:
     """Moves the player up to 1 cell in any direction, return True if movement succeded"""
     if self._board is None:
@@ -40,11 +39,11 @@ class Player(Entity):
         attack = D20.roll()
         if attack == 20:
           damage = self.stats.damage_roll.roll()+self.stats.damage_roll.roll()
-          damage += self.stats.strenght
+          damage += self.stats.damage_bonus
           msg.queueMessage(f"You critically hit the {enemy.display_name} for {damage} hp")
         elif attack+self.stats.strenght >= player.stats.ac:
           damage = self.stats.damage_roll.roll()
-          damage += self.stats.strenght
+          damage += self.stats.damage_bonus
           msg.queueMessage(f"You hit the {enemy.display_name} for {damage} hp")
         else:
           damage = 0
@@ -60,6 +59,8 @@ class Player(Entity):
 
       self.y=ny
       self.x=nx
+
+      self._board.floodDiscover(self.pos)
 
       return True
     return False

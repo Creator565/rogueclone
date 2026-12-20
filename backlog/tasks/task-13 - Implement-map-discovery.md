@@ -1,17 +1,17 @@
 ---
 id: TASK-13
 title: Implement map discovery
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-20T14:47:04Z'
-updated_date: '2026-12-20T14:50:48Z'
+updated_date: '2026-12-20T20:02:53Z'
 labels: []
 milestone: m-0
 dependencies:
   - TASK-9
 priority: medium
 type: feature
-ordinal: 11000
+ordinal: 6000
 ---
 
 ## Description

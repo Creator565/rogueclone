@@ -10,7 +10,7 @@ dependencies:
   - TASK-4
 priority: high
 type: feature
-ordinal: 6000
+ordinal: 2500
 ---
 
 ## Description
