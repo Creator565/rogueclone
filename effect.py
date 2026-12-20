@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import TYPE_CHECKING, Literal, cast, final
+from typing import TYPE_CHECKING, Literal, cast, final, overload
 
 from typing_extensions import override
 
-from stats import Stat
+from stats import DiceRollDef, Stat
 
 if TYPE_CHECKING:
   from entity import Entity
@@ -73,17 +73,23 @@ class EffectInstance:
 
 
 class StatChange(Effect):
-  def __init__(self, stat: Stat, change: int):
+  @overload
+  def __init__(self, stat: Literal[Stat.DAMAGE_ROLL], change: DiceRollDef) -> None: ...
+  @overload
+  def __init__(self, stat: Stat, change: int) -> None: ...
+
+  def __init__(self, stat: Stat, change: int | DiceRollDef):
     self.stat: Stat = stat
-    self.change: int = change
+    if isinstance(change, DiceRollDef) and not stat == Stat.DAMAGE_ROLL: raise RuntimeError("Tried creating StatChange with DiceRollDef for invalid stat")
+    self.change: int | DiceRollDef = change
     super().__init__(0, "infinite", False)
 
   @override
   def on_effect_start(self, target: Entity):
-    target.applyStatChange(self.stat, self.change)
+    target.applyStatChange(self.stat, self.change)  # pyright: ignore[reportArgumentType]
   @override
   def on_effect_end(self, target: Entity):
-    target.applyStatChange(self.stat, -self.change)
+    target.applyStatChange(self.stat, -self.change)  # pyright: ignore[reportOperatorIssue, reportUnknownArgumentType]
 
   @override
   def __eq__(self, value: object, /) -> bool:

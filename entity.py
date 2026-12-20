@@ -13,7 +13,6 @@ if TYPE_CHECKING:
   from effect import Effect
 
 
-
 class Entity(ABC):
   def __init__(self, y: int, x: int, cell_type: CellType, display_name: str = ""):
     self.display_name: str = display_name

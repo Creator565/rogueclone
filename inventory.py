@@ -1,7 +1,6 @@
-
-# temp stub for testing the graphics
 from collections.abc import Generator
 
+from items import Item, ItemId, ItemComponent
 
 class Inventory:
   @property

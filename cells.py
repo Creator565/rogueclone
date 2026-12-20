@@ -3,6 +3,7 @@ from enum import Enum, auto
 from typing import Literal
 
 from entity import Entity
+from items import Item
 
 
 class CellType(Enum):
@@ -93,7 +94,7 @@ CELLDEFS: dict[CellType, CellDef]={
 class Cell:
   def __init__(self, cell_type: CellType) -> None:
     self.base_cell: CellType = cell_type
-    self.loot_cell: Literal[True] | None = None # store the pickup on this cell TODO: replace with List[Item] type
+    self.loot_cell: list[Item] = [] # store the pickups on this cell
     self.entity_cell: Entity | None = None # store the entity on this cell
     self.discovered: bool = False
 
@@ -102,7 +103,7 @@ class Cell:
     # return the char to be drawn with correct priority
     if self.entity_cell is not None:
       return self.entity_cell.cell_type.celldef.char
-    elif self.loot_cell is not None:
+    elif self.loot_cell != []:
       return CellType.LOOT.celldef.char
     else:
       return self.base_cell.celldef.char
@@ -114,7 +115,7 @@ class Cell:
 
     if self.entity_cell is not None:
       traversable = traversable and self.entity_cell.cell_type.celldef.traversable
-    if self.loot_cell is not None:
+    if self.loot_cell != []:
       traversable = traversable and CellType.LOOT.celldef.traversable
 
     traversable = traversable and self.base_cell.celldef.traversable

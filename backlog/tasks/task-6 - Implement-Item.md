@@ -1,16 +1,16 @@
 ---
 id: TASK-6
 title: Implement Item
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-19T00:05:59Z'
-updated_date: '2026-12-19T18:16:30Z'
+updated_date: '2026-12-20T21:12:06Z'
 labels: []
 dependencies:
   - TASK-4
 priority: high
 type: feature
-ordinal: 2500
+ordinal: 7000
 ---
 
 ## Description
