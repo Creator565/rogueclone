@@ -1,23 +1,23 @@
 import curses
-from typing import overload
+from typing import final, overload
 
-from cells import Cell, CellType
-from win_manager import game_window
+from board_gen import populateBoard
+from cells import Cell
+from gdefs import Vec2
+from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
-BOARD_HEIGHT = 64
-BOARD_WIDTH = 64
 
+@final
 class Board:
-  def __init__(self) -> None:
+  def __init__(self, start_pos: Vec2, points: int):
+    """
+    Create board and generate the inside, start_pos
+    start_pos is the coordinates of the starting staircase
+    """
     self.board: list[list[Cell | None]] = [[None] * BOARD_WIDTH for _ in range(BOARD_HEIGHT)] # comprehension to avoid references
 
-    # temporary code for testing
-    for x in range(10,20):
-      for y in range(10,20):
-        if (x==10 or x==19) or (y==10 or y==19):
-          self.board[y][x]=Cell(CellType.WALL)
-        else:
-          self.board[y][x]=Cell(CellType.EMPTY)
+    self.entrace_pos = start_pos
+    self.exit_pos = populateBoard(self.board, start_pos, points)
 
   @property
   def height(self): return BOARD_HEIGHT

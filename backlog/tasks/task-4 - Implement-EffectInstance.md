@@ -4,9 +4,8 @@ title: Implement EffectInstance
 status: To Do
 assignee: []
 created_date: '2026-12-18T23:58:23Z'
-updated_date: '2026-12-19T00:15:41Z'
+updated_date: '2026-12-19T18:14:21Z'
 labels: []
-milestone: m-0
 dependencies: []
 priority: medium
 type: feature

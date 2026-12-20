@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TYPE_CHECKING, overload
 
+from gdefs import Vec2
+
 if TYPE_CHECKING:
   from board import Board
   from cells import CellType
@@ -68,9 +70,18 @@ class Entity:
   def __init__(self, y: int, x: int, cell_type: CellType):
     self.stats: Stats = Stats()
     self.effects: list[Effect] = []
-    self.y: int = y
-    self.x: int = x
+    self.pos: Vec2 = Vec2(y,x)
     self.cell_type: CellType = cell_type
+
+  @property
+  def x(self): return self.pos.x
+  @x.setter
+  def x(self, value: int): self.pos.x = value
+  @property
+  def y(self): return self.pos.y
+  @y.setter
+  def y(self, value: int): self.pos.y = value
+
 
   def addEffect(self, effect: Effect):
     effect.on_effect_start(self)

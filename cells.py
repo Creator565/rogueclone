@@ -12,6 +12,8 @@ class CellType(Enum):
   STAIR_DOWN=auto()
   PLAYER=auto()
   LOOT=auto()
+  PATH=auto()
+  DOOR=auto()
 
   @property
   def celldef(self): return CELLDEFS[self]
@@ -28,7 +30,9 @@ CELLDEFS: dict[CellType, CellDef]={
   CellType.STAIRS_UP: CellDef("/"),
   CellType.STAIR_DOWN: CellDef("\\"),
   CellType.PLAYER: CellDef("@"),
-  CellType.LOOT: CellDef("*")
+  CellType.LOOT: CellDef("*"),
+  CellType.PATH: CellDef("=", discoverable=False),
+  CellType.DOOR: CellDef("+", discoverable=False)
 }
 
 class Cell:
