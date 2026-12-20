@@ -1,75 +1,22 @@
 from __future__ import annotations
 
 from abc import ABC
-from dataclasses import dataclass
-from enum import Enum, auto
 from typing import TYPE_CHECKING, overload
 
+from effect import EffectInstance
 from gdefs import Vec2
+from stats import Stat, Stats
 
 if TYPE_CHECKING:
   from cells import CellType
   from effect import Effect
 
 
-class Stat(Enum):
-  HEALTH = auto()
-  MAX_HEALTH = auto()
-  AC = auto()
-  STRENGHT = auto()
-  LEVEL = auto()
-
-@dataclass
-class Stats:
-  level: int=0
-  health: int=0
-  max_health: int=0
-  ac: int=0
-  strenght: int=0
-
-  def applyChange(self, stat: Stat, change: int):
-    match stat:
-      case Stat.HEALTH:
-        self.health+=change
-      case Stat.MAX_HEALTH:
-        self.max_health+=change
-      case Stat.AC:
-        self.ac+=change
-      case Stat.STRENGHT:
-        self.strenght+=change
-      case Stat.LEVEL:
-        self.level+=change
-
-  def getStat(self, stat: Stat) -> int:
-    match stat:
-      case Stat.HEALTH:
-        return self.health
-      case Stat.MAX_HEALTH:
-        return self.max_health
-      case Stat.AC:
-        return self.ac
-      case Stat.STRENGHT:
-        return self.strenght
-      case Stat.LEVEL:
-        return self.level
-
-  def setStat(self, stat: Stat, newval: int):
-    match stat:
-      case Stat.HEALTH:
-        self.health=newval
-      case Stat.MAX_HEALTH:
-        self.max_health=newval
-      case Stat.AC:
-        self.ac=newval
-      case Stat.STRENGHT:
-        self.strenght=newval
-      case Stat.LEVEL:
-        self.level=newval
 
 class Entity(ABC):
   def __init__(self, y: int, x: int, cell_type: CellType):
     self.stats: Stats = Stats()
-    self.effects: list[Effect] = []
+    self.effects: list[EffectInstance] = []
     self.pos: Vec2 = Vec2(y,x)
     self.cell_type: CellType = cell_type
 
@@ -92,17 +39,20 @@ class Entity(ABC):
     self.stats.setStat(stat, newval)
     if self.stats.health==0: self.die()
 
-  def addEffect(self, effect: Effect):
+  def addEffect(self, effect: Effect) -> EffectInstance | None:
+    """Add the effect to the entity's effect list, returns a reference to the effect if it's not instant"""
     effect.on_effect_start(self)
     if effect.duration != "instant":
-      self.effects.append(effect)
+      instance = EffectInstance(effect)
+      self.effects.append(instance)
+      return instance
 
   @overload
-  def removeEffect(self, effect: Effect, /) -> None: ...
+  def removeEffect(self, effect: EffectInstance, /) -> None: ...
   @overload
   def removeEffect(self, index: int, /) -> None: ...
 
-  def removeEffect(self, effect_or_index: Effect | int) -> None:
+  def removeEffect(self, effect_or_index: EffectInstance | int) -> None:
     if isinstance(effect_or_index, int):
         e = self.effects.pop(effect_or_index)
     else:
@@ -114,8 +64,14 @@ class Entity(ABC):
     for effect in self.effects:
       effect.on_turn_start(self)
   def on_turn_end(self):
+    rem_list: list[EffectInstance] = []
     for effect in self.effects:
       effect.on_turn_end(self)
+      if effect.turns_left == 0:
+        rem_list.append(effect)
+
+    for effect in rem_list:
+      self.removeEffect(effect)
 
   def die(self): ...
 

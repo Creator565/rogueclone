@@ -4,7 +4,8 @@ from enum import Enum, auto
 from typing_extensions import override
 
 from effect import Effect
-from entity import Entity, Stat
+from entity import Entity
+from stats import Stat
 
 
 class StatusEffectId(Enum):
@@ -28,6 +29,5 @@ class RegenStatusEffect(StatusEffect):
 
   @override
   def on_turn_start(self, target: Entity) -> None:
-    if self.lvl:
-      target.applyStatChange(Stat.HEALTH, self.lvl//2)
+    target.applyStatChange(Stat.HEALTH, self.lvl//2)
 

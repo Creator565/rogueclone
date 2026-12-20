@@ -3,7 +3,6 @@ from math import ceil
 
 from player import player
 from state_switching import State
-from status_effects import RegenStatusEffect
 from win_manager import stat_window
 
 _scroll: int = 0
@@ -28,11 +27,12 @@ def refresh():
   x = 1
   for effect in player.effects:
     if effect.visible and effect.name is not None:
-        pad.addstr(y,x,f"{effect.name}({effect.duration})")
+        pad.addstr(y,x,f"{effect.name}{'('+str(effect.turns_left)+')' if effect.turns_left!='infinite' else ''}")
 
         # let there be 2 effects per row
         if x == 1:
-          x += len(effect.name) + len(str(effect.duration)) + 2 + 2
+          # expected name len + duration len + spacing
+          x += 20 + 4 + 2
         else:
           y += 1
           x = 1

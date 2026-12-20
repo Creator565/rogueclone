@@ -1,15 +1,15 @@
 ---
 id: TASK-4
 title: Implement EffectInstance
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T23:58:23Z'
-updated_date: '2026-12-20T13:48:56Z'
+updated_date: '2026-12-20T14:41:30Z'
 labels: []
 dependencies: []
 priority: medium
 type: feature
-ordinal: 1000
+ordinal: 4000
 ---
 
 ## Description

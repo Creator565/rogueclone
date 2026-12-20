@@ -1,11 +1,15 @@
 import curses
+import os
 import random
+import sys
 
+from effect import DamageEffect, HealEffect
 import msg
 from board import Board
 from gdefs import Vec2
 from player import player
 from state_switching import State
+from status_effects import RegenStatusEffect
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
 LEVEL_COUNT = 5
@@ -47,32 +51,49 @@ def refresh():
 
   game_window.refresh()
 
+def start_turn():
+  player.on_turn_start()
+
+def end_turn():
+  player.on_turn_end()
+
 def run() -> State:
   global current_level
   if game_window.inner_window is None:
     raise RuntimeError("Tried running game menu before initialization")
 
+  start_turn()
   while True:
     refresh()
     c = game_window.inner_window.get_wch()
 
     if c==curses.KEY_UP or c=="w":
       _=player.move(0,-1)
+      end_turn()
+      start_turn()
 
     elif c==curses.KEY_DOWN or c=="s":
       _=player.move(0,1)
+      end_turn()
+      start_turn()
 
     elif c==curses.KEY_LEFT or c=="a":
       _=player.move(-1,0)
+      end_turn()
+      start_turn()
 
     elif c==curses.KEY_RIGHT or c=="d":
       _=player.move(1,0)
+      end_turn()
+      start_turn()
 
     elif c in ("\n", "\r", curses.KEY_ENTER):
       if player.pos==levels[current_level].exit_pos:
         if current_level < LEVEL_COUNT-1:
           current_level+=1
           player.setBoard(levels[current_level])
+          end_turn()
+          start_turn()
         else:
           game_window.centerMessage("Your greed sickens me")
           player.die()
@@ -81,6 +102,8 @@ def run() -> State:
         if current_level > 0:
           current_level-=1
           player.setBoard(levels[current_level])
+          end_turn()
+          start_turn()
         else:
           game_window.centerMessage("Your cowardice will not be tolerated")
           player.die()
@@ -94,6 +117,15 @@ def run() -> State:
     elif c=="\t":
       return State.INVENTORY
 
-    elif c=="K":
-      player.die()
+    # debug keybinds
+    if os.environ.get("WIZARD", None):
+      if c=="K":
+        player.die()
+      elif c=="R":
+        _=player.addEffect(RegenStatusEffect(5,5))
+      elif c=="H":
+        _=player.addEffect(HealEffect(10000))
+      elif c=="D":
+        _=player.addEffect(DamageEffect(1))
+
 

@@ -1,40 +1,82 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, cast, final
 
 from typing_extensions import override
 
-# this does not cause an import cycle as the other import is under TYPE_CHECKING
-from entity import Entity, Stat
+from stats import Stat
+
+if TYPE_CHECKING:
+  from entity import Entity
 
 
 class Effect(ABC):
-  def __init__(self, lvl: int | None, duration: int | Literal["infinite", "instant"], visible: bool = False, name: str | None = None):
+  def __init__(self, lvl: int, duration: int | Literal["infinite", "instant"], visible: bool = False, name: str | None = None):
     self.duration: int | Literal["infinite", "instant"] = duration
-    self.lvl: int | None = lvl
+    self.lvl: int = lvl
     self.visible: bool = visible
     self.name: str | None = name
 
-  def on_effect_start(self, target: Entity) -> None: pass
-  def on_turn_start(self, target: Entity) -> None: pass
-  def on_turn_end(self, target: Entity) -> None: pass
-  def on_effect_end(self, target: Entity) -> None: pass
+  def on_effect_start(self, target: Entity) -> None: ...
+  def on_turn_start(self, target: Entity) -> None: ...
+  def on_turn_end(self, target: Entity) -> None: ...
+  def on_effect_end(self, target: Entity) -> None: ...
 
   @override
   def __eq__(self, value: object, /) -> bool:
     if isinstance(value, self.__class__):
-      return self.lvl==value.lvl and self.duration==value.duration
+      return self.lvl==value.lvl and self.duration==value.duration and self.visible==value.visible and self.name==value.name
     return False
   @override
   def __ne__(self, value: object, /) -> bool:
     return not self==value
 
+@final
+class EffectInstance:
+  def __init__(self, effect: Effect) -> None:
+    self.effect = effect
+    self.turns_passed = 0
+
+    self.on_effect_start = self.effect.on_effect_start
+    self.on_effect_end = self.effect.on_effect_end
+    self.on_turn_start = self.effect.on_turn_start
+
+  @property
+  def turns_left(self) -> int | Literal["infinite"]:
+    if self.effect.duration == "infinite": return "infinite"
+
+    # instant effects never become effect istances
+    return cast(int, self.effect.duration) - self.turns_passed
+
+  @property
+  def lvl(self): return self.effect.lvl
+  @property
+  def visible(self): return self.effect.visible
+  @property
+  def name(self): return self.effect.name
+
+  def on_turn_end(self, target: Entity):
+    self.effect.on_effect_end(target)
+    self.turns_passed += 1
+
+  @override
+  def __eq__(self, value: object, /) -> bool:
+    if isinstance(value, EffectInstance):
+      return self.effect==value.effect and self.turns_passed == value.turns_passed
+    else:
+      return False
+
+  @override
+  def __ne__(self, value: object, /) -> bool:
+    return not self==value
+
+
 class StatChange(Effect):
   def __init__(self, stat: Stat, change: int):
     self.stat: Stat = stat
     self.change: int = change
-    super().__init__(None, "infinite", False)
+    super().__init__(0, "infinite", False)
 
   @override
   def on_effect_start(self, target: Entity):
@@ -59,8 +101,7 @@ class HealEffect(Effect):
 
   @override
   def on_effect_start(self, target: Entity) -> None:
-    if self.lvl:
-      target.applyStatChange(Stat.HEALTH, self.lvl)
+    target.applyStatChange(Stat.HEALTH, self.lvl)
 
 class DamageEffect(Effect):
   def __init__(self, lvl: int):

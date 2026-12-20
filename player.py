@@ -5,8 +5,10 @@ from typing_extensions import override
 
 from board import Board
 from cells import Cell, CellType
-from entity import Entity, Stats
+from effect import Effect, EffectInstance
+from entity import Entity
 from inventory import Inventory
+from stats import Stats
 from win_manager import game_window
 
 
@@ -57,9 +59,30 @@ class Player(Entity):
   @override
   def die(self):
     assert(game_window.inner_window is not None)
+    import stat_menu  # import here to avoid circular import
 
+    stat_menu.refresh() # so that the stat menu actually display Health: 0/max
     game_window.centerMessage(("You died", f"Score: {0}", f"High score: {0}"))
 
     sys.exit(0)
+
+  @override
+  def addEffect(self, effect: Effect) -> EffectInstance | None:
+    import stat_menu  # import here to avoid circular import
+    e = super().addEffect(effect)
+    stat_menu.refresh()
+    return e
+
+  @override
+  def removeEffect(self, effect_or_index: EffectInstance | int) -> None:
+    import stat_menu  # import here to avoid circular import
+    super().removeEffect(effect_or_index)
+    stat_menu.refresh()
+
+  @override
+  def on_turn_end(self):
+    import stat_menu  # import here to avoid circular import
+    super().on_turn_end()
+    stat_menu.refresh()
 
 player = Player()
