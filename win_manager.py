@@ -2,6 +2,7 @@ from collections.abc import Iterable
 import curses
 
 from gdefs import Rect, Vec2
+from init_color import initColor
 
 GAME_WIDTH_PERCENTAGE=0.75
 INVENTORY_HEIGHT_PERCENTAGE=0.8
@@ -54,11 +55,15 @@ class Window:
     if  self.has_border and not (self.outer_height>0 and self.outer_width>0):
       raise ValueError("Invalid height/width for outer window", self.outer_height, self.outer_width)
 
+    initColor()
+
     self.inner_window=curses.newwin(self.inner_height,self.inner_width, self.inner_y, self.inner_x)
     self.inner_window.keypad(True)
+    self.inner_window.bkgd(" ", curses.color_pair(1))
 
     if self.has_border:
       self.outer_window=curses.newwin(self.outer_height, self.outer_width, self.outer_y, self.outer_x)
+      self.outer_window.bkgd(" ", curses.color_pair(1))
       self.outer_window.border()
 
     self.refresh()
@@ -114,12 +119,16 @@ def init():
   stat_window.initWindow()
   inventory_window.initWindow()
 
+  initColor()
+
   # inventory needs pad so we replace
   inventory_window.inner_window=curses.newpad(inventory_window.inner_height, inventory_window.inner_width)
+  inventory_window.inner_window.bkgd(" ", curses.color_pair(1))
   inventory_window.inner_window.keypad(True)
 
   # same for stat
   stat_window.inner_window=curses.newpad(25, stat_window.inner_width)
+  stat_window.inner_window.bkgd(" ", curses.color_pair(1))
   stat_window.inner_window.keypad(True)
 
 

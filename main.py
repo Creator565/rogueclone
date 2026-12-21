@@ -2,6 +2,7 @@ import curses
 from curses import window, wrapper
 
 import game
+from init_color import initColor
 import inventory_menu
 import stat_menu
 import win_manager
@@ -10,6 +11,10 @@ from state_switching import State
 
 def main(stdscr: window):
   stdscr.clear()
+
+  initColor()
+  stdscr.bkgd(" ", curses.color_pair(1))
+
   stdscr.refresh()
 
   try:
