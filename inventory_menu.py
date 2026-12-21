@@ -1,5 +1,6 @@
 import curses
 
+import game
 import msg
 from inventory_slots import InventorySlot
 from item_components import ComponentId
@@ -69,6 +70,7 @@ def run() -> State:
 
   while True:
     refresh()
+    msg.displayMessages()
     c = inventory_window.inner_window.get_wch()
     if c==curses.KEY_UP:
       _move_up()
@@ -88,6 +90,18 @@ def run() -> State:
             _move_up()
         else:
           msg.queueMessage(f"{item.display_name} cannot be used in any way")
+    elif c == 't':
+      if _selected < len(RESERVED_ROWS):
+        msg.queueMessage("Unequip item before throwing")
+      else:
+        item = player.inventory.getItem(InventorySlot.GENERAL, _selected-len(RESERVED_ROWS))
+        if item.getComponent(ComponentId.THROWABLE) is not None:
+          if game.throw(item):
+            player.inventory.removeItem(InventorySlot.GENERAL, item)
+          else:
+            msg.queueMessage(f"Failed to throw {item.display_name}")
+        else:
+            msg.queueMessage(f"{item.display_name} cannot be throw")
     elif c=='\t':
       return State.STAT
     elif c==curses.KEY_EXIT:

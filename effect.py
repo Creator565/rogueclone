@@ -131,13 +131,15 @@ class HealEffect(Effect):
     target.applyStatChange(Stat.HEALTH, self.lvl)
 
 class DamageEffect(Effect):
-  def __init__(self, lvl: int):
-    super().__init__(lvl, "instant")
+  def __init__(self, damage_roll: DiceRollDef, damage_flat: int = 0):
+    super().__init__(1, "instant")
+    self.damage_roll: DiceRollDef = damage_roll
+    self.damage_flat: int = damage_flat
 
   @override
   def on_effect_start(self, target: Entity) -> None:
     if self.lvl:
-      target.applyStatChange(Stat.HEALTH, -self.lvl)
+      target.applyStatChange(Stat.HEALTH, -self.damage_roll.roll()-self.damage_flat)
 
 class HealPotionEffect(Effect):
   def __init__(self, lvl: int):

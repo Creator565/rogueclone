@@ -1,16 +1,20 @@
 import curses
 import os
 import random
+from typing import cast
 
-from item_registry import ItemFactory
 import msg
 from board import Board
+from cells import Cell
 from effect import DamageEffect, HealEffect
 from gdefs import Vec2
 from inventory_slots import InventorySlot
-from items import ItemId
+from item_components import ComponentId
+from item_registry import ItemFactory
+from items import Item, ItemId
 from player import player
 from state_switching import State
+from stats import DiceRollDef
 from status_effects import RegenStatusEffect
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
@@ -145,7 +149,7 @@ def run() -> State:
       elif c=="H":
         _=player.addEffect(HealEffect(10000))
       elif c=="D":
-        _=player.addEffect(DamageEffect(1))
+        _=player.addEffect(DamageEffect(DiceRollDef(d4=1)))
       elif c=="X":
         player.gainXp(100)
       elif c=="M":
@@ -153,4 +157,50 @@ def run() -> State:
       elif c=="P":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Potion.GREATER_REGENERATION))
 
+def throw(item: Item) -> bool:
+  """Handles an item being throw, returns True if it was thrown and False if not"""
+  refresh()
+  userin = msg.askInput("Which direction(udlr)?").lower().strip()
+
+  if userin in ("u", "up"):
+    dx=0
+    dy=-1
+  elif userin in ("d", "down"):
+    dx=0
+    dy=1
+  elif userin in ("l", "left"):
+    dx=-1
+    dy=0
+  elif userin in ("r", "right"):
+    dx=1
+    dy=0
+  else: return False
+
+  throwable = item.getComponent(ComponentId.THROWABLE)
+  if throwable is None: return False
+
+  chosen_cell: Cell | None = None
+  for i in range(1,throwable.max_throw_range+1):
+    cell = levels[current_level][player.y+dy*i][player.x+dx*i]
+    if cell is None:
+      if i == 1: return False
+      chosen_cell = levels[current_level][player.y+dy*(i-1)][player.x+dx*(i-1)]
+      break
+    if not cell.base_cell.celldef.traversable:
+      if i == 1: return False
+      chosen_cell = levels[current_level][player.y+dy*(i-1)][player.x+dx*(i-1)]
+      break
+    if cell.entity_cell is not None:
+      if i == 1: return False
+      chosen_cell = cell
+      break
+  else:
+    chosen_cell = levels[current_level][player.y+dy*throwable.max_throw_range][player.x+dx*throwable.max_throw_range]
+
+  chosen_cell = cast(Cell, chosen_cell)
+
+  item.throw(chosen_cell)
+
+  refresh()
+  return True
 

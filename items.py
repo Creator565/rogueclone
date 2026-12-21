@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Literal, cast, overload
-from copy import deepcopy
 
 from typing_extensions import override
 
-from effect import Effect, StatChange
+from effect import DamageEffect, Effect, StatChange
 from entity import Entity
 from inventory_slots import InventorySlot
 from item_components import (
@@ -17,8 +17,8 @@ from item_components import (
   ItemComponent,
   ThrowableComponent,
 )
+import msg
 from stats import DiceRollDef, Stat
-from status_effects import StatusEffect
 
 if TYPE_CHECKING:
   from cells import Cell
@@ -34,6 +34,8 @@ class ItemId:
     TWO_HANDED_SWORD = auto()
     SPEAR = auto()
     ROCK = auto()
+    DART = auto()
+    SHURIKEN = auto()
 
   class Armor(ItemIdBase, Enum):
     LEATHER = auto()
@@ -97,15 +99,23 @@ class Item:
       if (discoverable := self.getComponent(ComponentId.DISCOVERABLE)) is not None:
         discoverable.discovered = True
 
-  def throw(self, target: Entity | Cell):
+      msg.queueMessage(f"You consumed a {self.display_name}")
+
+  def throw(self, target: Cell):
     if (throwable := self.getComponent(ComponentId.THROWABLE)) is not None:
-      if isinstance(target, Entity):
-        throwable.hit(target)
+      if target.entity_cell is not None:
+        throwable.hit(target.entity_cell)
+        msg.queueMessage(f"Hit the {target.entity_cell.display_name} with {self.display_name}")
       else:
-        target.loot_cell.append(self)
+        msg.queueMessage(f"Threw {self.display_name} and hit the ground")
 
       if self.durability is not None:
         self.durability-=1
+        if self.durability==0:
+          msg.queueMessage(f"{self.display_name} broke")
+          return
+
+      target.loot_cell.append(self) # add to ground only if it didn't break
 
   def equip(self, target: Entity):
     # equippable items have no durability on equip
@@ -150,7 +160,7 @@ class Item:
     ))
 
 class MeleeWeapon(Item):
-  def __init__(self, item_id: ItemId.Weapon, display_name: str, damage_roll_bonus: DiceRollDef, bonus_damage: int, durability: int | None = None) -> None:
+  def __init__(self, item_id: ItemId.Weapon, display_name: str, damage_roll_bonus: DiceRollDef, bonus_damage: int, throw_damage: DiceRollDef, throw_range: int, durability: int | None = None) -> None:
     equip_component = EquippableComponent(
       InventorySlot.WEAPON,
       [
@@ -159,7 +169,9 @@ class MeleeWeapon(Item):
       ]
     )
 
-    super().__init__(item_id, durability, display_name, [equip_component])
+    throw_component = ThrowableComponent(DamageEffect(throw_damage), throw_range)
+
+    super().__init__(item_id, durability, display_name, [equip_component, throw_component])
 
   @property
   def bonus_damage(self) -> int:
@@ -168,6 +180,13 @@ class MeleeWeapon(Item):
       if stat_change.stat == Stat.DAMAGE_BONUS:
         return cast(int, stat_change.change)
     return 0 # should never happen
+
+  @bonus_damage.setter
+  def bonus_damage(self, value: int):
+    component = cast(EquippableComponent, self.getComponent(ComponentId.EQUIPPABLE))
+    for stat_change in component.stat_changes:
+      if stat_change.stat == Stat.DAMAGE_BONUS:
+        stat_change.change = value
 
   @property
   @override
@@ -180,6 +199,32 @@ class MeleeWeapon(Item):
     else:
       return self._display_name+ f" +{self.bonus_damage}"
 
+class ThrowingWeapon(Item):
+  def __init__(self, item_id: ItemId.Weapon, display_name: str, throw_damage: DiceRollDef, throw_range: int, bonus_damage: int, durability: int | None = 1) -> None:
+    throw_component = ThrowableComponent(DamageEffect(throw_damage, bonus_damage), throw_range)
+
+    super().__init__(item_id, durability, display_name, [throw_component])
+
+  @property
+  def bonus_damage(self) -> int:
+    component = cast(ThrowableComponent, self.getComponent(ComponentId.THROWABLE))
+    return cast(DamageEffect, component.throw_effect).damage_flat
+
+  @bonus_damage.setter
+  def bonus_damage(self, value: int):
+    component = cast(ThrowableComponent, self.getComponent(ComponentId.THROWABLE))
+    cast(DamageEffect, component.throw_effect).damage_flat = value
+
+  @property
+  @override
+  def display_name(self) -> str:
+    if (discoverable := self.getComponent(ComponentId.DISCOVERABLE)) is not None:
+      if not discoverable.discovered:
+        return discoverable.fake_name
+      else:
+        return self._display_name + f" +{self.bonus_damage}"
+    else:
+      return self._display_name+ f" +{self.bonus_damage}"
 class Armor(Item):
   def __init__(self, item_id: ItemId.Armor, display_name: str, ac_bonus: int, durability: int | None = None) -> None:
     equip_component = EquippableComponent(
@@ -192,5 +237,6 @@ class Armor(Item):
 class Potion(Item):
   def __init__(self, item_id: ItemId.Potion, display_name: str, effect: Effect) -> None:
     consume_component = ConsumableComponent(effect)
-    super().__init__(item_id, 1, display_name, [consume_component, DiscoverableComponent(display_name)])
+    throw_component = ThrowableComponent(effect, 3)
+    super().__init__(item_id, 1, display_name, [consume_component, throw_component, DiscoverableComponent("{color} potion")])
 

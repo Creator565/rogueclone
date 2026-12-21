@@ -15,7 +15,7 @@ from entity import Entity
 from gdefs import Vec2
 from item_components import ComponentId, EquippableComponent
 from item_registry import LOOT_REGISTRY, ItemFactory
-from items import MeleeWeapon
+from items import MeleeWeapon, ThrowingWeapon
 from player import player
 from stats import D8, D20, DiceRollDef, Stat
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
@@ -140,13 +140,10 @@ class Enemy(Entity, ABC):
           loot = ItemFactory.createItem(loot_poss[2])
           self.drop_points-=loot_poss[0]
 
-          if isinstance(loot, MeleeWeapon):
-            stat_changes = cast(EquippableComponent, loot.getComponent(ComponentId.EQUIPPABLE)).stat_changes
-            for stat_change in stat_changes:
-              if stat_change.stat==Stat.DAMAGE_BONUS:
-                upgrades = random.randint(0, self.drop_points//5)
-                stat_change.change+=upgrades  # pyright: ignore[reportOperatorIssue]
-                self.drop_points-=upgrades
+          if isinstance(loot, (MeleeWeapon, ThrowingWeapon)):
+            upgrades = random.randint(self.drop_points//12, self.drop_points//4) # later levels get exponentially upgraded loot
+            loot.bonus_damage+=upgrades
+            self.drop_points-=upgrades
 
 
           cast(Cell, self._board[self.y][self.x]).loot_cell.append(loot)
@@ -183,7 +180,7 @@ class Bat(Enemy):
 @final
 class Centaur(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=6).roll(), 4, 4, DiceRollDef(d4=3), 8, 15)
+    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=6).roll(), 4, 4, DiceRollDef(d4=3), 8, 10)
 
 @final
 class Emu(Enemy):
@@ -193,7 +190,7 @@ class Emu(Enemy):
 @final
 class Griffin(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.GRIFFIN, CellType.GRIFFIN, "Griffin", 2000, DiceRollDef(d8=13).roll(), 2, 8, DiceRollDef(d4=7), 12, 20)
+    super().__init__(EnemyId.GRIFFIN, CellType.GRIFFIN, "Griffin", 2000, DiceRollDef(d8=13).roll(), 2, 8, DiceRollDef(d4=7), 12, 55)
 
 @final
 class Hobgoblin(Enemy):
@@ -233,7 +230,7 @@ class Snake(Enemy):
 @final
 class Troll(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=7).roll(), 4, 8, DiceRollDef(d6=2,d8=2), 7, 50)
+    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=7).roll(), 4, 8, DiceRollDef(d6=2,d8=2), 7, 35)
 
 @final
 class BlackUnicorn(Enemy):
@@ -243,7 +240,7 @@ class BlackUnicorn(Enemy):
 @final
 class Yeti(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=5).roll(), 6, 5, DiceRollDef(d6=2), 6, 30)
+    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=5).roll(), 6, 5, DiceRollDef(d6=2), 6, 15)
 
 @final
 class Zombie(Enemy):

@@ -8,7 +8,7 @@ from enemies import ENEMY_REGISTRY, Enemy, EnemyFactory
 from gdefs import Vec2
 from item_components import ComponentId, EquippableComponent
 from item_registry import LOOT_REGISTRY, ItemFactory
-from items import Item, MeleeWeapon
+from items import Item, MeleeWeapon, ThrowingWeapon
 from perlin_noise import PerlinNoise  # first python implementation i found online
 from stats import Stat
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
@@ -179,13 +179,10 @@ def populateLoot(board: list[list[Cell | None]], points: int):
       loot = ItemFactory.createItem(loot_poss[2])
       points-=loot_poss[0]
 
-      if (equippable := loot.getComponent(ComponentId.EQUIPPABLE)) is not None:
-        stat_changes = equippable.stat_changes
-        for stat_change in stat_changes:
-          if stat_change.stat==Stat.DAMAGE_BONUS:
-            upgrades = random.randint(points//16, points//6) # later levels get exponentially upgraded loot
-            stat_change.change+=upgrades  # pyright: ignore[reportOperatorIssue]
-            points-=upgrades
+      if isinstance(loot, (MeleeWeapon, ThrowingWeapon)):
+        upgrades = random.randint(points//16, points//6) # later levels get exponentially upgraded loot
+        loot.bonus_damage+=upgrades
+        points-=upgrades
 
       # find random valid spot to place loot
       # valid is a empty spot

@@ -149,17 +149,23 @@ _unused_colors = [
     "aqua", "mint", "burgundy", "rose", "amber", "ivory", "khaki", "plum",
     "lilac", "mustard", "bronze", "copper", "cream", "fuchsia", "azure",
 ]
+_unused_scroll_names = [
+    "blu zimrok", "potrhov sna klis", "eep yuwed", "mungfa erkbek", "xo zantorg ulk", "snikwun ala",
+    "vly oxyshu", "gop nejtem werg", "klibot ashfid", "zok prokmur", "ther seflech", "arze umtox vom",
+    "dalf ingsri", "yot evsgar", "bjor nelgwah", "hyd poviv", "rhov aksmik", "tursnih zeb",
+]
 class DiscoverableComponent(ItemComponent):
   def __init__(self, name: str, color: str | None = None):
     super().__init__(ComponentId.DISCOVERABLE)
     self.name: str = name
     self.color: str = random.choice(_unused_colors) if color is None else color
+    self.scroll_name: str = random.choice(_unused_colors) if color is None else color
     if color is None: _unused_colors.remove(self.color)
     self.discovered: bool = False
 
   @property
   def fake_name(self):
-    return self.name.replace("{color}", self.color)
+    return self.name.replace("{color}", self.color).replace("{scroll_name}", self.scroll_name)
 
   @override
   def deep_copy(self) -> DiscoverableComponent:
@@ -167,6 +173,11 @@ class DiscoverableComponent(ItemComponent):
       self.name,
       self.color
     )
+
+  # all items of the same type(copied from the same blueprint) share the same discoverable status
+  # so doing this makes it VERY easy to implement name discovery
+  # YIPEE
+  def __deepcopy__(self, memo): return self  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
 
   @override
   def __eq__(self, value: object, /) -> bool:
