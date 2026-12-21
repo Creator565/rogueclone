@@ -36,6 +36,15 @@ class Effect(ABC):
   def __ne__(self, value: object, /) -> bool:
     return not self==value
 
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.duration),
+      hash(self.lvl),
+      hash(self.visible),
+      hash(self.name)
+    ))
+
 @final
 class EffectInstance:
   def __init__(self, effect: Effect) -> None:
@@ -109,7 +118,8 @@ class StatChange(Effect):
   def __hash__(self) -> int:
     return hash((
       hash(self.stat),
-      hash(self.change)
+      hash(self.change),
+      super().__hash__()
     ))
 
 class HealEffect(Effect):
@@ -118,7 +128,7 @@ class HealEffect(Effect):
 
   @override
   def on_effect_start(self, target: Entity) -> None:
-    target.applyStatChange(Stat.HEALTH, self.lvl)
+    target.applyStatChange(Stat.HEALTH, target.stats.level*self.lvl)
 
 class DamageEffect(Effect):
   def __init__(self, lvl: int):

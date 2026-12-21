@@ -11,6 +11,7 @@ from stats import Stat
 
 class StatusEffectId(Enum):
   REGENERATION = auto()
+  POISON = auto()
 
 class StatusEffect(Effect, ABC):
   def __init__(self, status_id: StatusEffectId, lvl: int, duration: int, name: str):
@@ -24,15 +25,26 @@ class StatusEffect(Effect, ABC):
     else:
       return False
 
+  @override
+  def __hash__(self) -> int:
+    return hash((
+      hash(self.status_id),
+      super().__hash__()
+    ))
+
 class RegenStatusEffect(StatusEffect):
   def __init__(self, lvl: int, duration: int):
     super().__init__(StatusEffectId.REGENERATION, lvl, duration, "Regeneration")
 
   @override
-  def deep_copy(self) -> Effect:
-    return RegenStatusEffect(self.lvl, cast(int, self.duration))
+  def on_turn_start(self, target: Entity) -> None:
+    target.applyStatChange(Stat.HEALTH, self.lvl)
+
+class PoisonStatusEffect(StatusEffect):
+  def __init__(self, lvl: int, duration: int):
+    super().__init__(StatusEffectId.POISON, lvl, duration, "Poison")
 
   @override
   def on_turn_start(self, target: Entity) -> None:
-    target.applyStatChange(Stat.HEALTH, self.lvl//2)
+    target.applyStatChange(Stat.HEALTH, -self.lvl)
 

@@ -6,7 +6,7 @@ from copy import deepcopy
 
 from typing_extensions import override
 
-from effect import StatChange
+from effect import Effect, StatChange
 from entity import Entity
 from inventory_slots import InventorySlot
 from item_components import (
@@ -47,6 +47,12 @@ class ItemId:
 
   class Potion(ItemIdBase, Enum):
     REGENERATION = auto()
+    GREATER_REGENERATION = auto()
+    HEALING = auto()
+    GREATER_HEALING = auto()
+    POISON = auto()
+    GAIN_STRENGHT = auto()
+    RAISE_LEVEL = auto()
 
 class Item:
   def __init__(self, item_id: ItemIdBase, durability: int | None, display_name: str, components: list[ItemComponent]) -> None:
@@ -184,7 +190,7 @@ class Armor(Item):
     super().__init__(item_id, durability, display_name, [equip_component])
 
 class Potion(Item):
-  def __init__(self, item_id: ItemId.Potion, display_name: str, effect: StatusEffect) -> None:
+  def __init__(self, item_id: ItemId.Potion, display_name: str, effect: Effect) -> None:
     consume_component = ConsumableComponent(effect)
     super().__init__(item_id, 1, display_name, [consume_component, DiscoverableComponent(display_name)])
 

@@ -1,5 +1,7 @@
-from items import Armor, Item, ItemId, ItemIdBase, MeleeWeapon
-from stats import DiceRollDef
+from effect import HealEffect, StatChange
+from items import Armor, Item, ItemId, ItemIdBase, MeleeWeapon, Potion
+from stats import DiceRollDef, Stat
+from status_effects import PoisonStatusEffect, RegenStatusEffect
 
 
 class ItemFactory:
@@ -23,6 +25,13 @@ ITEM_BLUEPRINT_REGISTRY: dict[ItemIdBase, Item] = {
     ItemId.Armor.SPLINT: Armor(ItemId.Armor.SPLINT, "Splint mail", 6),
     ItemId.Armor.BANDED: Armor(ItemId.Armor.BANDED, "Banded mail", 6),
     ItemId.Armor.PLATE: Armor(ItemId.Armor.PLATE, "Plate mail", 7),
+
+    ItemId.Potion.REGENERATION: Potion(ItemId.Potion.REGENERATION, "Regeneration potion", RegenStatusEffect(1, 10)),
+    ItemId.Potion.GREATER_REGENERATION: Potion(ItemId.Potion.REGENERATION, "Greater regeneration potion", RegenStatusEffect(2, 10)),
+    ItemId.Potion.HEALING: Potion(ItemId.Potion.HEALING, "Healing potion", HealEffect(1)),
+    ItemId.Potion.GREATER_HEALING: Potion(ItemId.Potion.GREATER_HEALING, "Greater healing potion", HealEffect(2)),
+    ItemId.Potion.POISON: Potion(ItemId.Potion.POISON, "Poison potion", PoisonStatusEffect(1, 5)),
+    ItemId.Potion.GAIN_STRENGHT: Potion(ItemId.Potion.GAIN_STRENGHT, "Strenght potion", StatChange(Stat.STRENGHT, 1)),
 }
 
 # list of tuple(cost, probability, id)
@@ -32,15 +41,21 @@ LOOT_REGISTRY: tuple[tuple[int, float, ItemIdBase], ...] = (
   (12, 0.10, ItemId.Armor.SPLINT),
   (12, 0.10, ItemId.Armor.BANDED),
   (9, 0.10, ItemId.Weapon.TWO_HANDED_SWORD),
+  (9, 0.15, ItemId.Potion.GREATER_HEALING),
+  (9, 0.15, ItemId.Potion.GREATER_REGENERATION),
   (7, 0.12, ItemId.Weapon.SPEAR),
   (7, 0.12, ItemId.Armor.CHAIN),
   (5, 0.11, ItemId.Weapon.LONG_SWORD),
+  (5, 0.10, ItemId.Potion.GAIN_STRENGHT),
   (4, 0.13, ItemId.Armor.SCALE),
+  (3, 0.15, ItemId.Potion.REGENERATION),
+  (3, 0.10, ItemId.Potion.POISON),
   (3, 0.10, ItemId.Armor.LEATHER),
   (3, 0.07, ItemId.Armor.RING),
   (3, 0.11, ItemId.Weapon.MACE),
   (3, 0.15, ItemId.Armor.STUDDED_LEATHER),
   (2, 0.08, ItemId.Weapon.DAGGER),
   (2, 0.20, ItemId.Weapon.ROCK),
+  (2, 0.15, ItemId.Potion.HEALING),
 )
 
