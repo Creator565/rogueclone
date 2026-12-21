@@ -148,5 +148,7 @@ def run() -> State:
         _=player.addEffect(DamageEffect(1))
       elif c=="X":
         player.gainXp(100)
+      elif c=="M":
+        player.gainXp(8_000_000)
 
 

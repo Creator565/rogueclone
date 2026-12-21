@@ -35,6 +35,7 @@ LEVELUP_THRESHOLDS: list[int] = [
   2_000_000,
   4_000_000,
   8_000_000,
+  100_000_000_000_000 # big
 ]
 
 @final

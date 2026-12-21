@@ -123,7 +123,7 @@ class EquippableComponent(ItemComponent):
   def deep_copy(self):
     return EquippableComponent(
       self.inventory_slot,
-      self.stat_changes
+      [stat_change.deep_copy() for stat_change in self.stat_changes]
     )
 
   @override

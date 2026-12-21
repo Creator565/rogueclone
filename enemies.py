@@ -8,6 +8,9 @@ from typing import cast, final
 
 from typing_extensions import override
 
+from item_components import ComponentId, EquippableComponent
+from item_registry import LOOT_REGISTRY, ItemFactory
+from items import MeleeWeapon
 import msg
 from a_star import a_star, manhattan
 from cells import Cell, CellType
@@ -125,7 +128,27 @@ class Enemy(Entity, ABC):
     self.dead: bool = True
     if self._board is not None:
       cast(Cell, self._board[self.y][self.x]).entity_cell = None
+      while self.drop_points > 0:
+        for loot_poss in LOOT_REGISTRY:
+          if self.drop_points < LOOT_REGISTRY[-1][0]: return # return in no more loot can be generated
+          if loot_poss[0] > self.drop_points: continue
 
+          if random.uniform(0,1) > loot_poss[1]: continue
+
+          # create and add enemy to list
+          loot = ItemFactory.createItem(loot_poss[2])
+          self.drop_points-=loot_poss[0]
+
+          if isinstance(loot, MeleeWeapon):
+            stat_changes = cast(EquippableComponent, loot.getComponent(ComponentId.EQUIPPABLE)).stat_changes
+            for stat_change in stat_changes:
+              if stat_change.stat==Stat.DAMAGE_BONUS:
+                upgrades = self.drop_points//5
+                stat_change.change+=random.randint(0,upgrades)  # pyright: ignore[reportOperatorIssue]
+                self.drop_points-=upgrades
+
+
+          cast(Cell, self._board[self.y][self.x]).loot_cell.append(loot)
 
 
 @final
@@ -159,10 +182,19 @@ class Bat(Enemy):
   def attack(self): ...
 
 @final
+class Centaur(Enemy):
+  def __init__(self) -> None:
+    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=4).roll(), 4, DiceRollDef(d4=3), 8, 15)
+
+@final
 class Emu(Enemy):
   def __init__(self) -> None:
     super().__init__(EnemyId.EMU, CellType.EMU, "Emu", 2, D8.roll(), 7, DiceRollDef(d4=1), 6, 0)
-    self.existing_path: list[Vec2] = []
+
+@final
+class Griffin(Enemy):
+  def __init__(self) -> None:
+    super().__init__(EnemyId.GRIFFIN, CellType.GRIFFIN, "Griffin", 2000, DiceRollDef(d8=13).roll(), 2, DiceRollDef(d4=7), 12, 20)
 
 @final
 class Hobgoblin(Enemy):
@@ -170,9 +202,24 @@ class Hobgoblin(Enemy):
     super().__init__(EnemyId.HOB_GOBLIN, CellType.HOB_GOBLIN, "Hobgoblin", 3, D8.roll(), 5, DiceRollDef(d8=1), 4, 0)
 
 @final
+class Jabberwock(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.JABBERWOCK, CellType.JABBERWOCK, "Jabberwock", 3000, DiceRollDef(d8=15).roll(), 6, DiceRollDef(d4=2, d12=2), 15, 70)
+
+@final
 class Kestrel(Enemy):
   def __init__(self):
     super().__init__(EnemyId.KESTREL, CellType.KESTREL, "Kestrel", 1, D8.roll(), 7, DiceRollDef(d4=1), 5, 0)
+
+@final
+class Phantom(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.PHANTOM, CellType.PHANTOM, "Phantom", 120, DiceRollDef(d8=8).roll(), 3, DiceRollDef(d4=4), 16, 0)
+
+@final
+class Quagga(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.QUAGGA, CellType.QUAGGA, "Quagga", 15, DiceRollDef(d8=3).roll(), 3, DiceRollDef(d4=2), 6, 0)
 
 @final
 class RattleSnake(Enemy):
@@ -184,21 +231,59 @@ class Snake(Enemy):
   def __init__(self):
     super().__init__(EnemyId.SNAKE, CellType.SNAKE, "Snake", 2, D8.roll(), 5, DiceRollDef(d4=1), 6, 0)
 
+@final
+class Troll(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=6).roll(), 4, DiceRollDef(d6=2,d8=2), 7, 50)
+
+@final
+class BlackUnicorn(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.BLACK_UNICORN, CellType.BLACK_UNICORN, "Black unicorn", 190, DiceRollDef(d8=7).roll(), -2, DiceRollDef(d8=4), 9, 0)
+
+@final
+class Yeti(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=4).roll(), 6, DiceRollDef(d6=2), 6, 30)
+
+@final
+class Zombie(Enemy):
+  def __init__(self):
+    super().__init__(EnemyId.ZOMBIE, CellType.ZOMBIE, "Zombie", 6, DiceRollDef(d8=2).roll(), 8, DiceRollDef(d8=1), 3, 0)
+
 class EnemyFactory:
   @staticmethod
   def createEnemy(enemy_id: EnemyId) -> Enemy:
     match enemy_id:
       case EnemyId.BAT: return Bat()
+      case EnemyId.CENTAUR: return Centaur()
       case EnemyId.EMU: return Emu()
+      case EnemyId.GRIFFIN: return Griffin()
       case EnemyId.HOB_GOBLIN: return Hobgoblin()
+      case EnemyId.JABBERWOCK: return Jabberwock()
       case EnemyId.KESTREL: return Kestrel()
+      case EnemyId.PHANTOM: return Phantom()
+      case EnemyId.QUAGGA: return Quagga()
       case EnemyId.RATTLESNAKE: return Snake()
       case EnemyId.SNAKE: return Snake()
+      case EnemyId.TROLL: return Troll()
+      case EnemyId.BLACK_UNICORN: return BlackUnicorn()
+      case EnemyId.YETI: return Yeti()
+      case EnemyId.ZOMBIE: return Zombie()
       case _: raise NotImplementedError("Enemy type not yet implemented", enemy_id)
 
 # list of tuple(cost, probability, id)
 # expects to be sorted by cost
 ENEMY_REGISTRY: tuple[tuple[int, float, EnemyId], ...] = (
+  (55, 0.10, EnemyId.JABBERWOCK),
+  (40, 0.20, EnemyId.GRIFFIN),
+  (28, 0.05, EnemyId.BLACK_UNICORN),
+  (22, 0.20, EnemyId.TROLL),
+  (20, 0.07, EnemyId.PHANTOM),
+  (14, 0.15, EnemyId.YETI),
+  (12, 0.20, EnemyId.CENTAUR),
+  (7, 0.20, EnemyId.QUAGGA),
+  (6, 0.33, EnemyId.ZOMBIE),
   (3, 0.20, EnemyId.SNAKE),
   (3, 0.20, EnemyId.RATTLESNAKE),
   (3, 0.33, EnemyId.HOB_GOBLIN),

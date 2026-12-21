@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum, auto
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Literal, cast, overload
 
 from typing_extensions import override
 
@@ -111,7 +111,7 @@ class Item:
     return Item(
       self.item_id,
       self.durability,
-      self.display_name,
+      self._display_name,
       [component.deep_copy() for component in self.components]
     )
 
@@ -138,7 +138,6 @@ class Item:
 
 class MeleeWeapon(Item):
   def __init__(self, item_id: ItemId.Weapon, display_name: str, damage_roll_bonus: DiceRollDef, bonus_damage: int, durability: int | None = None) -> None:
-    self.bonus_damage: int = bonus_damage
     equip_component = EquippableComponent(
       InventorySlot.WEAPON,
       [
@@ -148,6 +147,14 @@ class MeleeWeapon(Item):
     )
 
     super().__init__(item_id, durability, display_name, [equip_component])
+
+  @property
+  def bonus_damage(self) -> int:
+    component = cast(EquippableComponent, self.getComponent(ComponentId.EQUIPPABLE))
+    for stat_change in component.stat_changes:
+      if stat_change.stat == Stat.DAMAGE_BONUS:
+        return cast(int, stat_change.change)
+    return 0 # should never happen
 
   @property
   @override
