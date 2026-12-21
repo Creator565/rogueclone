@@ -8,10 +8,9 @@ from board import Board
 from effect import DamageEffect, HealEffect
 from gdefs import Vec2
 from inventory_slots import InventorySlot
-from items import Armor, ItemId, MeleeWeapon
+from items import ItemId
 from player import player
 from state_switching import State
-from stats import DiceRollDef
 from status_effects import RegenStatusEffect
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
@@ -72,6 +71,7 @@ def endTurn():
   for enemy in levels[current_level].enemies:
     if enemy.dead:
       levels[current_level].enemies.remove(enemy)
+      player.gainXp(enemy.exp_drop)
       msg.queueMessage(f"You killed the {enemy.display_name}")
 
   msg.displayMessages()
@@ -146,5 +146,7 @@ def run() -> State:
         _=player.addEffect(HealEffect(10000))
       elif c=="D":
         _=player.addEffect(DamageEffect(1))
+      elif c=="X":
+        player.gainXp(100)
 
 

@@ -13,17 +13,42 @@ from inventory import Inventory
 from stats import D20, DiceRollDef, Stat, Stats
 from win_manager import game_window
 
+LEVELUP_THRESHOLDS: list[int] = [
+  0,
+  10,
+  20,
+  40,
+  80,
+  160,
+  320,
+  640,
+  1_300,
+  2_600,
+  5_200,
+  13_000,
+  26_000,
+  50_000,
+  100_000,
+  200_000,
+  400_000,
+  800_000,
+  2_000_000,
+  4_000_000,
+  8_000_000,
+]
 
 @final
 class Player(Entity):
   def __init__(self):
     super().__init__(0, 0, CellType.PLAYER)
 
-    self.stats = Stats(DiceRollDef(d4=1), 1, 15, 15, 10, 5)
+    self.stats = Stats(DiceRollDef(d4=1), 1, 15, 15, 6, 6, 0)
+    self.xp: int = 0
     self.inventory = Inventory()
 
   def move(self, dx: Literal[0,1,-1], dy: Literal[0,1,-1]) -> bool:
     """Moves the player up to 1 cell in any direction, return True if movement succeded"""
+    import inventory_menu # here to avoid circular imports
     if self._board is None:
       raise RuntimeError("Tried moving player before assigning board")
 
@@ -64,14 +89,34 @@ class Player(Entity):
       self._board.floodDiscover(self.pos)
 
       loot = c.loot_cell
-      for loot_item in loot:
-        self.inventory.addItem(InventorySlot.GENERAL, loot_item)
-        msg.queueMessage(f"You picked up a {loot_item.display_name}")
-      c.loot_cell = []
-      msg.displayMessages()
+      if loot != []:
+        for loot_item in loot:
+          self.inventory.addItem(InventorySlot.GENERAL, loot_item)
+          msg.queueMessage(f"You picked up a {loot_item.display_name}")
+        c.loot_cell = []
+        inventory_menu.refresh()
+        msg.displayMessages()
 
       return True
     return False
+
+  def gainXp(self, amount: int):
+    import stat_menu # here to avoid circular imports
+    self.xp += amount
+    while self.xp >= LEVELUP_THRESHOLDS[self.stats.level]:
+      self.xp -= LEVELUP_THRESHOLDS[self.stats.level]
+      self.stats.level += 1
+      self.stats.applyChange(Stat.MAX_HEALTH, 5)
+      # the higher the level the slower your ac and strenght grow
+      if self.stats.level <= 5 or (self.stats.level <= 10 and self.stats.level%2==0) or self.stats.level%3==0:
+        self.stats.applyChange(Stat.AC, 1)
+        self.stats.applyChange(Stat.STRENGHT, 1)
+      self.stats.applyChange(Stat.DAMAGE_BONUS, 1)
+
+      msg.queueMessage(f"Leveled up to lvl. {self.stats.level}")
+      stat_menu.refresh()
+
+    msg.displayMessages()
 
   @override
   def die(self):

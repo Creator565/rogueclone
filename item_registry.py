@@ -17,6 +17,5 @@ ITEM_BLUEPRINT_REGISTRY: dict[ItemIdBase, Item] = {
 # expects to be sorted by cost
 LOOT_REGISTRY: tuple[tuple[int, float, ItemIdBase], ...] = (
   (3, 0.11, ItemId.Weapon.MACE),
-  (2, 0.15, ItemId.Armor.RING)
-)
+  (2, 0.15, ItemId.Armor.RING))
 

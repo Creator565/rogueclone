@@ -89,7 +89,7 @@ class DiceRollDef:
 @dataclass
 class Stats:
   damage_roll: DiceRollDef
-  level: int=0
+  level: int=1
   health: int=0
   max_health: int=0
   ac: int=0
@@ -109,6 +109,7 @@ class Stats:
           self.health = clamp(self.health, 0, self.max_health)
         case Stat.MAX_HEALTH:
           self.max_health+=change
+          self.health+=change
         case Stat.AC:
           self.ac+=change
         case Stat.STRENGHT:
