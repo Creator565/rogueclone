@@ -1,16 +1,22 @@
 ---
 id: TASK-7
 title: Implement item_blueprint_registry
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T00:09:18Z'
-updated_date: '2026-12-20T18:07:54Z'
+updated_date: '2026-12-21T07:08:36Z'
+field_updated_at:
+  status: '2026-12-21T07:08:36.885Z'
 labels: []
 dependencies:
   - TASK-6
 priority: medium
 type: feature
-ordinal: 7000
+ordinal: 1000
+workflow_history:
+  - at: '2026-12-21T07:08:36Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
