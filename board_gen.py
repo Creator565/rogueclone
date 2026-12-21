@@ -183,13 +183,12 @@ def populateLoot(board: list[list[Cell | None]], points: int):
         stat_changes = equippable.stat_changes
         for stat_change in stat_changes:
           if stat_change.stat==Stat.DAMAGE_BONUS:
-            upgrades = random.randint(0, points//5)
+            upgrades = random.randint(points//16, points//6) # later levels get exponentially upgraded loot
             stat_change.change+=upgrades  # pyright: ignore[reportOperatorIssue]
             points-=upgrades
 
-      # find random valid spot to place enemy
-      # valid is a empty or path spot with no other entity
-      # that isn't too close to the start
+      # find random valid spot to place loot
+      # valid is a empty spot
       # give up after 200 attempts
       for _ in range(200):
         y = random.randrange(0, BOARD_HEIGHT)

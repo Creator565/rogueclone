@@ -183,12 +183,12 @@ class Bat(Enemy):
 @final
 class Centaur(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=4).roll(), 4, 4, DiceRollDef(d4=3), 8, 15)
+    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=6).roll(), 4, 4, DiceRollDef(d4=3), 8, 15)
 
 @final
 class Emu(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.EMU, CellType.EMU, "Emu", 2, D8.roll(), 7, 2, DiceRollDef(d4=1), 6, 0)
+    super().__init__(EnemyId.EMU, CellType.EMU, "Emu", 2, D8.roll(), 7, 2, DiceRollDef(d4=3), 6, 0)
 
 @final
 class Griffin(Enemy):
@@ -198,7 +198,7 @@ class Griffin(Enemy):
 @final
 class Hobgoblin(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.HOB_GOBLIN, CellType.HOB_GOBLIN, "Hobgoblin", 3, D8.roll(), 5, 9, DiceRollDef(d8=1), 4, 0)
+    super().__init__(EnemyId.HOB_GOBLIN, CellType.HOB_GOBLIN, "Hobgoblin", 3, DiceRollDef(d8=2).roll(), 5, 9, DiceRollDef(d8=1), 4, 0)
 
 @final
 class Jabberwock(Enemy):
@@ -208,7 +208,7 @@ class Jabberwock(Enemy):
 @final
 class Kestrel(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.KESTREL, CellType.KESTREL, "Kestrel", 1, D8.roll(), 7, 3, DiceRollDef(d4=1), 5, 0)
+    super().__init__(EnemyId.KESTREL, CellType.KESTREL, "Kestrel", 1, D8.roll(), 7, 3, DiceRollDef(d4=1,d6=1), 5, 0)
 
 @final
 class Phantom(Enemy):
@@ -228,12 +228,12 @@ class RattleSnake(Enemy):
 @final
 class Snake(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.SNAKE, CellType.SNAKE, "Snake", 2, D8.roll(), 5, 2, DiceRollDef(d4=1), 6, 0)
+    super().__init__(EnemyId.SNAKE, CellType.SNAKE, "Snake", 2, D8.roll(), 5, 2, DiceRollDef(d8=1,d4=1), 6, 0)
 
 @final
 class Troll(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=6).roll(), 4, 8, DiceRollDef(d6=2,d8=2), 7, 50)
+    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=7).roll(), 4, 8, DiceRollDef(d6=2,d8=2), 7, 50)
 
 @final
 class BlackUnicorn(Enemy):
@@ -243,12 +243,12 @@ class BlackUnicorn(Enemy):
 @final
 class Yeti(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=4).roll(), 6, 5, DiceRollDef(d6=2), 6, 30)
+    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=5).roll(), 6, 5, DiceRollDef(d6=2), 6, 30)
 
 @final
 class Zombie(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.ZOMBIE, CellType.ZOMBIE, "Zombie", 6, DiceRollDef(d8=2).roll(), 8, 4, DiceRollDef(d8=1), 3, 0)
+    super().__init__(EnemyId.ZOMBIE, CellType.ZOMBIE, "Zombie", 6, DiceRollDef(d8=4).roll(), 8, 4, DiceRollDef(d8=1), 3, 0)
 
 class EnemyFactory:
   @staticmethod
