@@ -11,10 +11,10 @@ from gdefs import Vec2
 from inventory_slots import InventorySlot
 from item_components import ComponentId
 from item_registry import ItemFactory
-from items import Item, ItemId
+from items import Entity, Item, ItemId
 from player import player
 from state_switching import State
-from stats import DiceRollDef
+from stats import DiceRollDef, Stat
 from status_effects import RegenStatusEffect
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH, game_window
 
@@ -112,6 +112,11 @@ def run() -> State:
       _=player.move(1,0)
       advanceTurn()
 
+    elif c=='.':
+      if random.uniform(0,1) < 0.066*2: # heal ~ once every 7.5 waits
+        player.applyStatChange(Stat.HEALTH, 1)
+      advanceTurn()
+
     elif c in ("\n", "\r", curses.KEY_ENTER):
       if player.pos==levels[current_level].exit_pos:
         if current_level < LEVEL_COUNT-1:
@@ -156,6 +161,18 @@ def run() -> State:
         player.gainXp(8_000_000)
       elif c=="P":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Potion.GREATER_REGENERATION))
+      elif c=="F":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.FREEZE))
+      elif c=="T":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.TELEPORT))
+      elif c=="E":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.ENCHANT_WEAPON))
+      elif c=="O":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.SUMMON))
+      elif c=="I":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Wand.TELEPORT))
+      elif c=="S":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.DISCOVER_MAP))
 
 def throw(item: Item) -> bool:
   """Handles an item being throw, returns True if it was thrown and False if not"""
@@ -200,6 +217,48 @@ def throw(item: Item) -> bool:
   chosen_cell = cast(Cell, chosen_cell)
 
   item.throw(chosen_cell)
+
+  refresh()
+  return True
+
+def cast_item(item: Item) -> bool:
+  """Handles an item being cast, returns True if it was cast and False if not"""
+  refresh()
+  userin = msg.askInput("Which direction(udlr)?", True)
+
+  if userin in ("w", curses.KEY_UP):
+    dx=0
+    dy=-1
+  elif userin in ("s", curses.KEY_DOWN):
+    dx=0
+    dy=1
+  elif userin in ("a", curses.KEY_LEFT):
+    dx=-1
+    dy=0
+  elif userin in ("d", curses.KEY_RIGHT):
+    dx=1
+    dy=0
+  else: return False
+
+  castable = item.getComponent(ComponentId.CASTABLE)
+  if castable is None: return False
+
+  target: Entity | None = None
+  i = 1
+  while True:
+    cell = levels[current_level][player.y+dy*i][player.x+dx*i]
+    if cell is None:
+      msg.queueMessage("No target in direction")
+      return False
+    if not cell.base_cell.celldef.traversable:
+      msg.queueMessage("No target in direction")
+      return False
+    if cell.entity_cell is not None:
+      target = cell.entity_cell
+      break
+    i+=1
+
+  item.cast_item(target)
 
   refresh()
   return True

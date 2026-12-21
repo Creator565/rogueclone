@@ -6,10 +6,12 @@ from typing import TYPE_CHECKING, Literal, cast, overload
 
 from typing_extensions import override
 
+import msg
 from effect import DamageEffect, Effect, StatChange
 from entity import Entity
 from inventory_slots import InventorySlot
 from item_components import (
+  CastableComponent,
   ComponentId,
   ConsumableComponent,
   DiscoverableComponent,
@@ -17,7 +19,6 @@ from item_components import (
   ItemComponent,
   ThrowableComponent,
 )
-import msg
 from stats import DiceRollDef, Stat
 
 if TYPE_CHECKING:
@@ -55,6 +56,25 @@ class ItemId:
     POISON = auto()
     GAIN_STRENGHT = auto()
     RAISE_LEVEL = auto()
+    HARMING = auto()
+
+  class Scroll(ItemIdBase, Enum):
+    FREEZE = auto()
+    SLEEP = auto()
+    ENCHANT_ARMOR = auto()
+    TELEPORT = auto()
+    ENCHANT_WEAPON = auto()
+    SUMMON = auto()
+    REMOVE_CURSE = auto()
+    DISCOVER_MAP = auto()
+
+  class Wand(ItemIdBase, Enum):
+    LIGHTNING = auto()
+    FIRE = auto()
+    COLD = auto()
+    MAGIC_MISSILE = auto()
+    NOTHING = auto()
+    TELEPORT = auto()
 
 class Item:
   def __init__(self, item_id: ItemIdBase, durability: int | None, display_name: str, components: list[ItemComponent]) -> None:
@@ -82,6 +102,8 @@ class Item:
   def getComponent(self, component_id: Literal[ComponentId.EQUIPPABLE]) -> EquippableComponent | None: ...
   @overload
   def getComponent(self, component_id: Literal[ComponentId.DISCOVERABLE]) -> DiscoverableComponent | None: ...
+  @overload
+  def getComponent(self, component_id: Literal[ComponentId.CASTABLE]) -> CastableComponent | None: ...
 
   def getComponent(self, component_id: ComponentId):
     for component in self.components:
@@ -116,6 +138,17 @@ class Item:
           return
 
       target.loot_cell.append(self) # add to ground only if it didn't break
+
+  def cast_item(self, target: Entity):
+    if (castable := self.getComponent(ComponentId.CASTABLE)) is not None:
+      castable.hit(target)
+      msg.queueMessage(f"Hit the {target.display_name} with {self.display_name}")
+
+      if self.durability is not None:
+        self.durability-=1
+        if self.durability==0:
+          msg.queueMessage(f"{self.display_name} broke")
+          return
 
   def equip(self, target: Entity):
     # equippable items have no durability on equip
@@ -239,4 +272,26 @@ class Potion(Item):
     consume_component = ConsumableComponent(effect)
     throw_component = ThrowableComponent(effect, 3)
     super().__init__(item_id, 1, display_name, [consume_component, throw_component, DiscoverableComponent("{color} potion")])
+
+class Scroll(Item):
+  def __init__(self, item_id: ItemId.Scroll, display_name: str, effect: Effect, castable: bool = True) -> None:
+    consume_component = ConsumableComponent(effect)
+    if castable:
+      cast_component = CastableComponent(effect)
+
+    if castable:
+      super().__init__(item_id, 1, display_name, [consume_component, cast_component, DiscoverableComponent("scroll of {scroll_name}")])  # pyright: ignore[reportPossiblyUnboundVariable]
+    else:
+      super().__init__(item_id, 1, display_name, [consume_component, DiscoverableComponent("scroll of {scroll_name}")])
+
+class Wand(Item):
+  def __init__(self, item_id: ItemId.Wand, display_name: str, effect: Effect, uses: int, castable: bool = True) -> None:
+    consume_component = ConsumableComponent(effect)
+    if castable:
+      cast_component = CastableComponent(effect)
+
+    if castable:
+      super().__init__(item_id, uses, display_name, [consume_component, cast_component, DiscoverableComponent("wand of {scroll_name}")])  # pyright: ignore[reportPossiblyUnboundVariable]
+    else:
+      super().__init__(item_id, uses, display_name, [consume_component, DiscoverableComponent("wand of {scroll_name}")])
 

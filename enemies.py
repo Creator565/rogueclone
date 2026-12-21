@@ -13,11 +13,11 @@ from a_star import a_star, manhattan
 from cells import Cell, CellType
 from entity import Entity
 from gdefs import Vec2
-from item_components import ComponentId, EquippableComponent
 from item_registry import LOOT_REGISTRY, ItemFactory
 from items import MeleeWeapon, ThrowingWeapon
 from player import player
 from stats import D8, D20, DiceRollDef, Stat
+from status_effects import StatusEffect, StatusEffectId
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
 
 
@@ -82,6 +82,11 @@ class Enemy(Entity, ABC):
 
   # default ground movement
   def move(self):
+    # skip moving if frozen or sleeping
+    for effect in self.effects:
+      if isinstance(effect.effect, StatusEffect) and effect.effect.status_id in (StatusEffectId.FREEZE, StatusEffectId.SLEEP):
+        return False
+
     groundChasePlayer(self)
 
   # standard melee attack which respects ac and strenght

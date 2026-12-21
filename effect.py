@@ -1,12 +1,16 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+import random
+from abc import ABC
 from copy import deepcopy
 from typing import TYPE_CHECKING, Literal, cast, final, overload
 
 from typing_extensions import override
 
+from inventory_slots import InventorySlot
+import msg
 from stats import DiceRollDef, Stat
+from win_manager import BOARD_HEIGHT, BOARD_WIDTH
 
 if TYPE_CHECKING:
   from entity import Entity
@@ -151,4 +155,97 @@ class HealPotionEffect(Effect):
       target.applyStatChange(Stat.MAX_HEALTH, self.lvl)
     else:
       target.applyStatChange(Stat.HEALTH, target.stats.level*self.lvl+5)
+
+class TeleportEffect(Effect):
+  def __init__(self):
+    super().__init__(1, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    from player import Player  # avoid circular imports
+    if target._board is not None:
+      while True:
+        x = random.randrange(BOARD_WIDTH)
+        y = random.randrange(BOARD_HEIGHT)
+
+        if (cell := target._board[y][x]) is not None and cell.traversable and cell.entity_cell is None:
+          target._board[target.y][target.x].entity_cell = None  # pyright: ignore[reportOptionalMemberAccess]
+
+          target.y = y
+          target.x = x
+          cell.entity_cell = target
+
+          if isinstance(target, Player):
+            target._board.floodDiscover(target.pos)
+
+          import game
+          game.refresh()
+          return
+
+class EnchantWeaponEffect(Effect):
+  def __init__(self, lvl: int):
+    super().__init__(lvl, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    from player import Player, player  # avoid circular imports
+
+    if isinstance(target, Player) and (weapon := player.inventory.getItem(InventorySlot.WEAPON)) is not None:
+      from items import MeleeWeapon
+      if isinstance(weapon, MeleeWeapon):
+        weapon.bonus_damage+=1
+
+class SummonMonsterEffect(Effect):
+  def __init__(self, lvl: int):
+    super().__init__(lvl, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    if target._board is not None:
+      while True:
+        x = random.randint(target.x-5, target.x+5)
+        y = random.randint(target.y-5, target.y+5)
+
+        if not (0 <= x < BOARD_WIDTH and 0 <= y < BOARD_HEIGHT): continue
+
+        if (cell := target._board[y][x]) is not None and cell.traversable and cell.entity_cell is None:
+          from enemies import ENEMY_REGISTRY, EnemyFactory
+          for enemy_poss in ENEMY_REGISTRY:
+            if enemy_poss[0] > self.lvl: continue
+
+            if random.uniform(0,1) > enemy_poss[1]: continue
+
+            # create and add enemy to list
+            enemy = EnemyFactory.createEnemy(enemy_poss[2])
+
+            enemy.setBoard(target._board, y, x)
+            cell.entity_cell = enemy
+            target._board.enemies.append(enemy)
+
+            import game
+            game.refresh()
+
+            return
+
+class NothingEffect(Effect):
+  def __init__(self):
+    super().__init__(1, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    msg.queueMessage(f"{target.display_name} did nothing")
+    msg.displayMessages()
+
+class DiscoverMapEffect(Effect):
+  def __init__(self):
+    super().__init__(1, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    import game
+    for x in range(BOARD_WIDTH):
+      for y in range(BOARD_HEIGHT):
+        if (cell := game.levels[game.current_level][y,x]) is not None:
+          cell.discovered=True
+    game.refresh()
 

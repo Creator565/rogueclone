@@ -12,6 +12,8 @@ from stats import Stat
 class StatusEffectId(Enum):
   REGENERATION = auto()
   POISON = auto()
+  FREEZE = auto()
+  SLEEP = auto()
 
 class StatusEffect(Effect, ABC):
   def __init__(self, status_id: StatusEffectId, lvl: int, duration: int, name: str):
@@ -42,9 +44,16 @@ class RegenStatusEffect(StatusEffect):
 
 class PoisonStatusEffect(StatusEffect):
   def __init__(self, lvl: int, duration: int):
-    super().__init__(StatusEffectId.POISON, lvl, duration, "Poison")
+    super().__init__(StatusEffectId.POISON, lvl, duration, "Poisoned")
 
   @override
   def on_turn_start(self, target: Entity) -> None:
     target.applyStatChange(Stat.HEALTH, -self.lvl)
 
+class FreezeStatusEffect(StatusEffect):
+  def __init__(self, duration: int):
+    super().__init__(StatusEffectId.FREEZE, 1, duration, "Frozen")
+
+class SleepStatusEffect(StatusEffect):
+  def __init__(self, duration: int):
+    super().__init__(StatusEffectId.SLEEP, 1, duration, "Sleeping")

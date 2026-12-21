@@ -102,6 +102,23 @@ def run() -> State:
             msg.queueMessage(f"Failed to throw {item.display_name}")
         else:
             msg.queueMessage(f"{item.display_name} cannot be throw")
+    elif c == 'c':
+      if _selected < len(RESERVED_ROWS):
+        msg.queueMessage("Unequip item before casting")
+      else:
+        item = player.inventory.getItem(InventorySlot.GENERAL, _selected-len(RESERVED_ROWS))
+        if item.getComponent(ComponentId.CASTABLE) is not None:
+          use_copy = item.deep_copy()
+          if game.cast_item(use_copy):
+            if item.durability is not None:
+              player.inventory.removeItem(InventorySlot.GENERAL, item)
+
+            if use_copy.durability is not None and use_copy.durability>0:
+              player.inventory.addItem(InventorySlot.GENERAL, use_copy)
+          else:
+            msg.queueMessage(f"Failed to cast {item.display_name}")
+        else:
+            msg.queueMessage(f"{item.display_name} cannot be cast")
     elif c=='\t':
       return State.STAT
     elif c==curses.KEY_EXIT:

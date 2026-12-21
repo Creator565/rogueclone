@@ -4,13 +4,14 @@ from typing import Literal, cast, final
 
 from typing_extensions import override
 
-from inventory_slots import InventorySlot
 import msg
 from cells import Cell, CellType
 from effect import Effect, EffectInstance
 from entity import Entity
 from inventory import Inventory
+from inventory_slots import InventorySlot
 from stats import D20, DiceRollDef, Stat, Stats
+from status_effects import FreezeStatusEffect, StatusEffect, StatusEffectId
 from win_manager import game_window
 
 LEVELUP_THRESHOLDS: list[int] = [
@@ -49,12 +50,14 @@ class Player(Entity):
 
   def move(self, dx: Literal[0,1,-1], dy: Literal[0,1,-1]) -> bool:
     """Moves the player up to 1 cell in any direction, return True if movement succeded"""
-    import inventory_menu # here to avoid circular imports
+    import inventory_menu  # here to avoid circular imports
     if self._board is None:
       raise RuntimeError("Tried moving player before assigning board")
 
-    if random.uniform(0,1) < 0.066: # heal ~ once every 15 moves
-      self.applyStatChange(Stat.HEALTH, 1)
+    # skip moving if frozen or sleeping
+    for effect in self.effects:
+      if isinstance(effect.effect, StatusEffect) and effect.effect.status_id in (StatusEffectId.FREEZE, StatusEffectId.SLEEP):
+        return False
 
     ny=self.y+dy
     nx=self.x+dx
@@ -89,6 +92,9 @@ class Player(Entity):
 
       self._board.floodDiscover(self.pos)
 
+      if random.uniform(0,1) < 0.066: # heal ~ once every 15 moves only on not attack turns
+        self.applyStatChange(Stat.HEALTH, 1)
+
       loot = c.loot_cell
       if loot != []:
         for loot_item in loot:
@@ -102,7 +108,7 @@ class Player(Entity):
     return False
 
   def gainXp(self, amount: int):
-    import stat_menu # here to avoid circular imports
+    import stat_menu  # here to avoid circular imports
     self.xp += amount
     while self.xp >= LEVELUP_THRESHOLDS[self.stats.level]:
       self.xp -= LEVELUP_THRESHOLDS[self.stats.level]

@@ -1,7 +1,6 @@
 import curses
-from typing import Literal
+from typing import Literal, overload
 
-from items import overload
 from win_manager import game_window, msg_window
 
 _queue: list[str] = []

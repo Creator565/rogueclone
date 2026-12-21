@@ -1,8 +1,8 @@
 from collections.abc import Generator
 from typing import Literal, cast, overload
 
-from entity import Entity
 import msg
+from entity import Entity
 from inventory_slots import InventorySlot
 from item_components import ComponentId
 from items import Item
