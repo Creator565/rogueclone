@@ -43,7 +43,7 @@ class Player(Entity):
   def __init__(self):
     super().__init__(0, 0, CellType.PLAYER)
 
-    self.stats = Stats(DiceRollDef(d4=1), 1, 15, 15, 6, 6, 0)
+    self.stats = Stats(DiceRollDef(d4=1), 1, 15, 15, 3, 5, 0)
     self.xp: int = 0
     self.inventory = Inventory()
 

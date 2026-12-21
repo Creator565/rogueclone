@@ -160,10 +160,8 @@ class Bat(Enemy):
   def move(self):
     if self._board is None: return
 
-    # random movement no diagonals
-    dy = random.randint(-1, 1)
-    if dy==0: dx = random.randint(-1,1)
-    else: dx = 0
+    # random movement no diagonals with 25% chance of every direction
+    dy,dx = random.choice(((-1,0),(1,0),(0,-1),(0,1)))
 
     if player.x == self.x+dx and player.y == self.y+dy:
       player.applyStatChange(Stat.HEALTH, -random.randint(1,2))
@@ -275,14 +273,14 @@ class EnemyFactory:
 # list of tuple(cost, probability, id)
 # expects to be sorted by cost
 ENEMY_REGISTRY: tuple[tuple[int, float, EnemyId], ...] = (
-  (55, 0.10, EnemyId.JABBERWOCK),
-  (40, 0.20, EnemyId.GRIFFIN),
-  (28, 0.05, EnemyId.BLACK_UNICORN),
-  (22, 0.20, EnemyId.TROLL),
-  (20, 0.07, EnemyId.PHANTOM),
-  (14, 0.15, EnemyId.YETI),
-  (12, 0.20, EnemyId.CENTAUR),
-  (7, 0.20, EnemyId.QUAGGA),
+  (60, 0.10, EnemyId.JABBERWOCK),
+  (44, 0.20, EnemyId.GRIFFIN),
+  (33, 0.05, EnemyId.BLACK_UNICORN),
+  (26, 0.20, EnemyId.TROLL),
+  (22, 0.07, EnemyId.PHANTOM),
+  (19, 0.15, EnemyId.YETI),
+  (15, 0.20, EnemyId.CENTAUR),
+  (8, 0.20, EnemyId.QUAGGA),
   (6, 0.33, EnemyId.ZOMBIE),
   (3, 0.20, EnemyId.SNAKE),
   (3, 0.20, EnemyId.RATTLESNAKE),

@@ -29,10 +29,21 @@ class ItemIdBase:
 class ItemId:
   class Weapon(ItemIdBase, Enum):
     MACE = auto()
+    LONG_SWORD = auto()
+    DAGGER = auto()
+    TWO_HANDED_SWORD = auto()
+    SPEAR = auto()
+    ROCK = auto()
 
   class Armor(ItemIdBase, Enum):
+    LEATHER = auto()
     RING = auto()
+    STUDDED_LEATHER = auto()
+    SCALE = auto()
     CHAIN = auto()
+    SPLINT = auto()
+    BANDED = auto()
+    PLATE = auto()
 
   class Potion(ItemIdBase, Enum):
     REGENERATION = auto()
