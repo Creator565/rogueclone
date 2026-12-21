@@ -96,7 +96,7 @@ def run() -> State:
       else:
         item = player.inventory.getItem(InventorySlot.GENERAL, _selected-len(RESERVED_ROWS))
         if item.getComponent(ComponentId.THROWABLE) is not None:
-          if game.throw(item):
+          if game.throw(item.deep_copy()):
             player.inventory.removeItem(InventorySlot.GENERAL, item)
           else:
             msg.queueMessage(f"Failed to throw {item.display_name}")

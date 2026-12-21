@@ -1,5 +1,7 @@
 import curses
+from typing import Literal
 
+from items import overload
 from win_manager import game_window, msg_window
 
 _queue: list[str] = []
@@ -50,7 +52,13 @@ def displayMessages(max: int | None = None):
 
   _repairBorder()
 
-def askInput(msg: str):
+@overload
+def askInput(msg: str, instant_mode: Literal[False] = False) -> str: ...
+@overload
+def askInput(msg: str, instant_mode: Literal[True]) -> (str | int): ...
+
+def askInput(msg: str, instant_mode: bool = False):
+  """Ask the user something and wait for them to respond, instant mode just returns the first getch instead of waiting for the send"""
   if not msg_window.initialized:
     raise RuntimeError("Tried calling _displayMessage before msg_window was initialized")
   assert(msg_window.inner_window is not None)
@@ -60,7 +68,10 @@ def askInput(msg: str):
   msg_window.inner_window.addstr(0, 0, msg)
   msg_window.inner_window.refresh()
 
-  userin=msg_window.inner_window.getstr(0, len(msg)+1).decode("utf-8")
+  if instant_mode:
+    userin=msg_window.inner_window.get_wch()
+  else:
+    userin=msg_window.inner_window.getstr(0, len(msg)+1).decode("utf-8")
 
   curses.noecho()
   _repairBorder()

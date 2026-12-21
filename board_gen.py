@@ -6,11 +6,9 @@ from a_star import a_star, manhattan
 from cells import Cell, CellType
 from enemies import ENEMY_REGISTRY, Enemy, EnemyFactory
 from gdefs import Vec2
-from item_components import ComponentId, EquippableComponent
 from item_registry import LOOT_REGISTRY, ItemFactory
 from items import Item, MeleeWeapon, ThrowingWeapon
 from perlin_noise import PerlinNoise  # first python implementation i found online
-from stats import Stat
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
 
 PATH_NOISE=5
@@ -88,7 +86,8 @@ def genPaths(board: list[list[Cell | None]], rooms: list[list[Vec2]]):
   disconnected: list[int] = list(range(len(rooms)))
   disconnected.remove(0)
 
-  for _ in range(pathn):
+  i = 0
+  while i < pathn:
     # every path must connect a connected room to an unconnected one
     # until all rooms are connected then it can just do whatev
     if len(connected)!=len(rooms):
@@ -119,7 +118,15 @@ def genPaths(board: list[list[Cell | None]], rooms: list[list[Vec2]]):
       return 1 + (0.6+noise((p.x*0.05,p.y*0.05)))*PATH_NOISE
 
     path = a_star(start_node, end_node, cost)
-    if not path: continue # give up on failed paths, assuming it's impossible for some reason
+    if not path:
+      # mark both sides from which the nodes were picked as unconnectable and try again
+      for node in rooms[start_room]:
+        if node.x==start_node or node.y==start_node:
+          rooms[start_room].remove(node)
+      for node in rooms[end_room]:
+        if node.x==end_node or node.y==end_node:
+          rooms[end_room].remove(node)
+      continue
 
     if len(connected)!=len(rooms):
       connected.append(end_room)
@@ -130,6 +137,8 @@ def genPaths(board: list[list[Cell | None]], rooms: list[list[Vec2]]):
 
     board[start_node.y][start_node.x] = Cell(CellType.DOOR)
     board[end_node.y][end_node.x] = Cell(CellType.DOOR)
+
+    i+=1
 
 def populateEnemies(start_pos: Vec2, board: list[list[Cell | None]], points: int):
   enemies: list[Enemy] = []

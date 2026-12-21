@@ -160,18 +160,18 @@ def run() -> State:
 def throw(item: Item) -> bool:
   """Handles an item being throw, returns True if it was thrown and False if not"""
   refresh()
-  userin = msg.askInput("Which direction(udlr)?").lower().strip()
+  userin = msg.askInput("Which direction(udlr)?", True)
 
-  if userin in ("u", "up"):
+  if userin in ("w", curses.KEY_UP):
     dx=0
     dy=-1
-  elif userin in ("d", "down"):
+  elif userin in ("s", curses.KEY_DOWN):
     dx=0
     dy=1
-  elif userin in ("l", "left"):
+  elif userin in ("a", curses.KEY_LEFT):
     dx=-1
     dy=0
-  elif userin in ("r", "right"):
+  elif userin in ("d", curses.KEY_RIGHT):
     dx=1
     dy=0
   else: return False
