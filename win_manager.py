@@ -140,7 +140,6 @@ def updateSizes():
   game_window.inner_height=BOARD_HEIGHT; game_window.inner_width=BOARD_WIDTH
   game_window.outer_y=0;game_window.outer_x=0
   game_window.inner_y=(game_window.outer_height-BOARD_HEIGHT)//2;game_window.inner_x=(game_window.outer_width-BOARD_WIDTH)//2
-  print(game_window.inner_width, game_window.inner_height, game_window.inner_x, game_window.inner_y)
 
   inventory_window.outer_height=round(curses.LINES*INVENTORY_HEIGHT_PERCENTAGE); inventory_window.outer_width=curses.COLS-1-game_window.outer_width
   inventory_window.inner_height=inventory_window.outer_height-2; inventory_window.inner_width=inventory_window.outer_width-2

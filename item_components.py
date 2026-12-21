@@ -1,6 +1,8 @@
+from __future__ import annotations
+
+import random
 from abc import ABC, abstractmethod
 from copy import deepcopy
-import random
 from enum import Enum, auto
 from typing import cast
 

@@ -8,14 +8,14 @@ from typing import cast, final
 
 from typing_extensions import override
 
-from item_components import ComponentId, EquippableComponent
-from item_registry import LOOT_REGISTRY, ItemFactory
-from items import MeleeWeapon
 import msg
 from a_star import a_star, manhattan
 from cells import Cell, CellType
 from entity import Entity
 from gdefs import Vec2
+from item_components import ComponentId, EquippableComponent
+from item_registry import LOOT_REGISTRY, ItemFactory
+from items import MeleeWeapon
 from player import player
 from stats import D8, D20, DiceRollDef, Stat
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
@@ -68,13 +68,14 @@ class EnemyId(Enum):
 
 # enemy class with sensible defaults
 class Enemy(Entity, ABC):
-  def __init__(self, enemy_id: EnemyId, cell_type: CellType, display_name: str, exp_drop: int, hp:  int, ac: int, damage: DiceRollDef, wake_range: int, drop_points: int) -> None:
+  def __init__(self, enemy_id: EnemyId, cell_type: CellType, display_name: str, exp_drop: int, hp:  int, ac: int, strenght: int, damage: DiceRollDef, wake_range: int, drop_points: int) -> None:
     super().__init__(0, 0, cell_type, display_name)
     self.enemy_id: EnemyId = enemy_id
     self.exp_drop: int = exp_drop
     self.stats.max_health = hp
     self.stats.health = self.stats.max_health
     self.stats.ac = ac
+    self.stats.strenght = strenght
     self.stats.damage_roll = damage
     self.wake_range: int = wake_range
     self.drop_points: int = drop_points
@@ -154,7 +155,7 @@ class Enemy(Entity, ABC):
 @final
 class Bat(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.BAT, CellType.BAT, "Bat", 1, D8.roll(), 3, DiceRollDef(), 100, 0)
+    super().__init__(EnemyId.BAT, CellType.BAT, "Bat", 1, D8.roll(), 3, 1, DiceRollDef(), 100, 0)
 
   @override
   def move(self):
@@ -182,72 +183,72 @@ class Bat(Enemy):
 @final
 class Centaur(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=4).roll(), 4, DiceRollDef(d4=3), 8, 15)
+    super().__init__(EnemyId.CENTAUR, CellType.CENTAUR, "Centaur", 17, DiceRollDef(d8=4).roll(), 4, 4, DiceRollDef(d4=3), 8, 15)
 
 @final
 class Emu(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.EMU, CellType.EMU, "Emu", 2, D8.roll(), 7, DiceRollDef(d4=1), 6, 0)
+    super().__init__(EnemyId.EMU, CellType.EMU, "Emu", 2, D8.roll(), 7, 2, DiceRollDef(d4=1), 6, 0)
 
 @final
 class Griffin(Enemy):
   def __init__(self) -> None:
-    super().__init__(EnemyId.GRIFFIN, CellType.GRIFFIN, "Griffin", 2000, DiceRollDef(d8=13).roll(), 2, DiceRollDef(d4=7), 12, 20)
+    super().__init__(EnemyId.GRIFFIN, CellType.GRIFFIN, "Griffin", 2000, DiceRollDef(d8=13).roll(), 2, 8, DiceRollDef(d4=7), 12, 20)
 
 @final
 class Hobgoblin(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.HOB_GOBLIN, CellType.HOB_GOBLIN, "Hobgoblin", 3, D8.roll(), 5, DiceRollDef(d8=1), 4, 0)
+    super().__init__(EnemyId.HOB_GOBLIN, CellType.HOB_GOBLIN, "Hobgoblin", 3, D8.roll(), 5, 9, DiceRollDef(d8=1), 4, 0)
 
 @final
 class Jabberwock(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.JABBERWOCK, CellType.JABBERWOCK, "Jabberwock", 3000, DiceRollDef(d8=15).roll(), 6, DiceRollDef(d4=2, d12=2), 15, 70)
+    super().__init__(EnemyId.JABBERWOCK, CellType.JABBERWOCK, "Jabberwock", 3000, DiceRollDef(d8=15).roll(), 6, 6, DiceRollDef(d4=2, d12=2), 15, 70)
 
 @final
 class Kestrel(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.KESTREL, CellType.KESTREL, "Kestrel", 1, D8.roll(), 7, DiceRollDef(d4=1), 5, 0)
+    super().__init__(EnemyId.KESTREL, CellType.KESTREL, "Kestrel", 1, D8.roll(), 7, 3, DiceRollDef(d4=1), 5, 0)
 
 @final
 class Phantom(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.PHANTOM, CellType.PHANTOM, "Phantom", 120, DiceRollDef(d8=8).roll(), 3, DiceRollDef(d4=4), 16, 0)
+    super().__init__(EnemyId.PHANTOM, CellType.PHANTOM, "Phantom", 120, DiceRollDef(d8=8).roll(), 3, 4, DiceRollDef(d4=4), 16, 0)
 
 @final
 class Quagga(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.QUAGGA, CellType.QUAGGA, "Quagga", 15, DiceRollDef(d8=3).roll(), 3, DiceRollDef(d4=2), 6, 0)
+    super().__init__(EnemyId.QUAGGA, CellType.QUAGGA, "Quagga", 15, DiceRollDef(d8=3).roll(), 3, 4, DiceRollDef(d4=2), 6, 0)
 
 @final
 class RattleSnake(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.RATTLESNAKE, CellType.RATTLESNAKE, "Rattlesnake", 9, DiceRollDef(d8=2).roll(), 3, DiceRollDef(d6=1), 7, 0)
+    super().__init__(EnemyId.RATTLESNAKE, CellType.RATTLESNAKE, "Rattlesnake", 9, DiceRollDef(d8=2).roll(), 3, 3, DiceRollDef(d6=1), 7, 0)
 
 @final
 class Snake(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.SNAKE, CellType.SNAKE, "Snake", 2, D8.roll(), 5, DiceRollDef(d4=1), 6, 0)
+    super().__init__(EnemyId.SNAKE, CellType.SNAKE, "Snake", 2, D8.roll(), 5, 2, DiceRollDef(d4=1), 6, 0)
 
 @final
 class Troll(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=6).roll(), 4, DiceRollDef(d6=2,d8=2), 7, 50)
+    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=6).roll(), 4, 8, DiceRollDef(d6=2,d8=2), 7, 50)
 
 @final
 class BlackUnicorn(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.BLACK_UNICORN, CellType.BLACK_UNICORN, "Black unicorn", 190, DiceRollDef(d8=7).roll(), -2, DiceRollDef(d8=4), 9, 0)
+    super().__init__(EnemyId.BLACK_UNICORN, CellType.BLACK_UNICORN, "Black unicorn", 190, DiceRollDef(d8=7).roll(), -2, 9, DiceRollDef(d8=4), 9, 0)
 
 @final
 class Yeti(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=4).roll(), 6, DiceRollDef(d6=2), 6, 30)
+    super().__init__(EnemyId.YETI, CellType.YETI, "Yeti", 50, DiceRollDef(d8=4).roll(), 6, 5, DiceRollDef(d6=2), 6, 30)
 
 @final
 class Zombie(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.ZOMBIE, CellType.ZOMBIE, "Zombie", 6, DiceRollDef(d8=2).roll(), 8, DiceRollDef(d8=1), 3, 0)
+    super().__init__(EnemyId.ZOMBIE, CellType.ZOMBIE, "Zombie", 6, DiceRollDef(d8=2).roll(), 8, 4, DiceRollDef(d8=1), 3, 0)
 
 class EnemyFactory:
   @staticmethod
@@ -273,17 +274,17 @@ class EnemyFactory:
 # list of tuple(cost, probability, id)
 # expects to be sorted by cost
 ENEMY_REGISTRY: tuple[tuple[int, float, EnemyId], ...] = (
-  (60, 0.10, EnemyId.JABBERWOCK),
-  (44, 0.20, EnemyId.GRIFFIN),
-  (33, 0.05, EnemyId.BLACK_UNICORN),
-  (26, 0.20, EnemyId.TROLL),
-  (22, 0.07, EnemyId.PHANTOM),
-  (19, 0.15, EnemyId.YETI),
-  (15, 0.20, EnemyId.CENTAUR),
-  (8, 0.20, EnemyId.QUAGGA),
-  (6, 0.33, EnemyId.ZOMBIE),
+  (55, 0.10, EnemyId.JABBERWOCK),
+  (50, 0.10, EnemyId.GRIFFIN),
+  (39, 0.05, EnemyId.BLACK_UNICORN),
+  (32, 0.25, EnemyId.TROLL),
+  (24, 0.07, EnemyId.PHANTOM),
+  (24, 0.15, EnemyId.YETI),
+  (19, 0.15, EnemyId.CENTAUR),
+  (10, 0.25, EnemyId.QUAGGA),
+  (7, 0.33, EnemyId.ZOMBIE),
+  (4, 0.10, EnemyId.RATTLESNAKE),
   (3, 0.20, EnemyId.SNAKE),
-  (3, 0.20, EnemyId.RATTLESNAKE),
   (3, 0.33, EnemyId.HOB_GOBLIN),
   (2, 0.33, EnemyId.EMU),
   (2, 0.33, EnemyId.KESTREL),
