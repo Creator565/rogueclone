@@ -150,5 +150,7 @@ def run() -> State:
         player.gainXp(100)
       elif c=="M":
         player.gainXp(8_000_000)
+      elif c=="P":
+        player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Potion.GREATER_REGENERATION))
 
 

@@ -22,7 +22,7 @@ def itemDisplayStr(amount: int, item: Item, marker: str = "") -> str:
   if marker: display_text += f"({marker}) "
   if amount > 1: display_text += f"({amount}) "
   display_text += item.display_name + " "
-  if item.durability is not None: display_text += f"{item.durability}/{item.max_durability} "
+  if item.max_durability is not None and item.max_durability > 1: display_text += f"{item.durability}/{item.max_durability} "
 
   return display_text
 
@@ -82,11 +82,10 @@ def run() -> State:
         if (equippable := item.getComponent(ComponentId.EQUIPPABLE)) is not None:
           player.inventory.equipItem(equippable.inventory_slot, item)
           _move_up() # for last item equips
-        elif (consumable := item.getComponent(ComponentId.CONSUMABLE)) is not None:
-          consumable.consume(player)
-          if item.durability == 0:
-            player.inventory.removeItem(InventorySlot.GENERAL, item)
-          _move_up() # for last item equips
+        elif item.getComponent(ComponentId.CONSUMABLE) is not None:
+          consumed = player.inventory.consumeItem(_selected-len(RESERVED_ROWS), player)
+          if consumed:
+            _move_up()
         else:
           msg.queueMessage(f"{item.display_name} cannot be used in any way")
     elif c=='\t':

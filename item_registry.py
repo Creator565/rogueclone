@@ -1,4 +1,4 @@
-from effect import HealEffect, StatChange
+from effect import HealEffect, HealPotionEffect, StatChange
 from items import Armor, Item, ItemId, ItemIdBase, MeleeWeapon, Potion
 from stats import DiceRollDef, Stat
 from status_effects import PoisonStatusEffect, RegenStatusEffect
@@ -28,8 +28,8 @@ ITEM_BLUEPRINT_REGISTRY: dict[ItemIdBase, Item] = {
 
     ItemId.Potion.REGENERATION: Potion(ItemId.Potion.REGENERATION, "Regeneration potion", RegenStatusEffect(1, 10)),
     ItemId.Potion.GREATER_REGENERATION: Potion(ItemId.Potion.REGENERATION, "Greater regeneration potion", RegenStatusEffect(2, 10)),
-    ItemId.Potion.HEALING: Potion(ItemId.Potion.HEALING, "Healing potion", HealEffect(1)),
-    ItemId.Potion.GREATER_HEALING: Potion(ItemId.Potion.GREATER_HEALING, "Greater healing potion", HealEffect(2)),
+    ItemId.Potion.HEALING: Potion(ItemId.Potion.HEALING, "Healing potion", HealPotionEffect(1)),
+    ItemId.Potion.GREATER_HEALING: Potion(ItemId.Potion.GREATER_HEALING, "Greater healing potion", HealPotionEffect(2)),
     ItemId.Potion.POISON: Potion(ItemId.Potion.POISON, "Poison potion", PoisonStatusEffect(1, 5)),
     ItemId.Potion.GAIN_STRENGHT: Potion(ItemId.Potion.GAIN_STRENGHT, "Strenght potion", StatChange(Stat.STRENGHT, 1)),
 }

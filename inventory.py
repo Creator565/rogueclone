@@ -1,6 +1,7 @@
 from collections.abc import Generator
 from typing import Literal, cast, overload
 
+from entity import Entity
 import msg
 from inventory_slots import InventorySlot
 from item_components import ComponentId
@@ -96,6 +97,18 @@ class Inventory:
       case InventorySlot.GENERAL:
         return
 
+  def consumeItem(self, index: int, target: Entity) -> bool:
+    """Consumes item at index and returns True if it no longer exists else False"""
+    item = self.getItem(InventorySlot.GENERAL, index)
+    self.removeItem(InventorySlot.GENERAL, item)
+    stack_finished = self.getItem(InventorySlot.GENERAL, index) != item
+    use_copy = item.deep_copy()
+    use_copy.consume(target)
+    if use_copy.durability is not None and use_copy.durability > 0:
+      self.addItem(InventorySlot.GENERAL, use_copy)
+      return False
+    return stack_finished
+
   @overload
   def getItem(self, slot: Literal[InventorySlot.GENERAL], index: int, /) -> Item: ...
   @overload
@@ -110,6 +123,7 @@ class Inventory:
         return self.armor
       case InventorySlot.GENERAL:
         index = cast(int, index)
+        if index >= len(self._general): return None
         return list(self._general.keys())[index]
 
   @property

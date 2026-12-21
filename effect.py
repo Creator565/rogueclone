@@ -128,7 +128,7 @@ class HealEffect(Effect):
 
   @override
   def on_effect_start(self, target: Entity) -> None:
-    target.applyStatChange(Stat.HEALTH, target.stats.level*self.lvl)
+    target.applyStatChange(Stat.HEALTH, self.lvl)
 
 class DamageEffect(Effect):
   def __init__(self, lvl: int):
@@ -138,4 +138,15 @@ class DamageEffect(Effect):
   def on_effect_start(self, target: Entity) -> None:
     if self.lvl:
       target.applyStatChange(Stat.HEALTH, -self.lvl)
+
+class HealPotionEffect(Effect):
+  def __init__(self, lvl: int):
+    super().__init__(lvl, "instant")
+
+  @override
+  def on_effect_start(self, target: Entity) -> None:
+    if target.stats.health==target.stats.max_health:
+      target.applyStatChange(Stat.MAX_HEALTH, self.lvl)
+    else:
+      target.applyStatChange(Stat.HEALTH, target.stats.level*self.lvl+5)
 

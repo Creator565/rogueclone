@@ -24,18 +24,10 @@ def refresh():
   pad.addstr(4,0,"Effects: ")
 
   y = 5
-  x = 1
   for effect in player.effects:
     if effect.visible and effect.name is not None:
-        pad.addstr(y,x,f"{effect.name}{'('+str(effect.turns_left)+')' if effect.turns_left!='infinite' else ''}")
-
-        # let there be 2 effects per row
-        if x == 1:
-          # expected name len + duration len + spacing
-          x += 20 + 4 + 2
-        else:
-          y += 1
-          x = 1
+        pad.addstr(y,0,f"{effect.name}{'('+str(effect.turns_left)+')' if effect.turns_left!='infinite' else ''}")
+        y+=1
 
   inner_rect=stat_window.inner_rect
   pad.noutrefresh(
