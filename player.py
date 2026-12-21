@@ -4,6 +4,7 @@ from typing import Literal, cast, final
 
 from typing_extensions import override
 
+from inventory_slots import InventorySlot
 import msg
 from cells import Cell, CellType
 from effect import Effect, EffectInstance
@@ -61,6 +62,13 @@ class Player(Entity):
       self.x=nx
 
       self._board.floodDiscover(self.pos)
+
+      loot = c.loot_cell
+      for loot_item in loot:
+        self.inventory.addItem(InventorySlot.GENERAL, loot_item)
+        msg.queueMessage(f"You picked up a {loot_item.display_name}")
+      c.loot_cell = []
+      msg.displayMessages()
 
       return True
     return False

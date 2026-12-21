@@ -6,7 +6,11 @@ from a_star import a_star, manhattan
 from cells import Cell, CellType
 from enemies import ENEMY_REGISTRY, Enemy, EnemyFactory
 from gdefs import Vec2
+from item_components import ComponentId, EquippableComponent
+from item_registry import LOOT_REGISTRY, ItemFactory
+from items import Item, MeleeWeapon
 from perlin_noise import PerlinNoise  # first python implementation i found online
+from stats import Stat
 from win_manager import BOARD_HEIGHT, BOARD_WIDTH
 
 PATH_NOISE=5
@@ -142,8 +146,8 @@ def populateEnemies(start_pos: Vec2, board: list[list[Cell | None]], points: int
       # find random valid spot to place enemy
       # valid is a empty or path spot with no other entity
       # that isn't too close to the start
-      # give up after 2000 attempts
-      for _ in range(2000):
+      # give up after 200 attempts
+      for _ in range(200):
         y = random.randrange(0, BOARD_HEIGHT)
         x = random.randrange(0, BOARD_WIDTH)
 
@@ -163,6 +167,37 @@ def populateEnemies(start_pos: Vec2, board: list[list[Cell | None]], points: int
 
   return enemies
 
+def populateLoot(board: list[list[Cell | None]], points: int):
+  while points > 0:
+    for loot_poss in LOOT_REGISTRY:
+      if points < LOOT_REGISTRY[-1][0]: return # return in no more loot can be generated
+      if loot_poss[0] > points: continue
+
+      if random.uniform(0,1) > loot_poss[1]: continue
+
+      # create and add enemy to list
+      loot = ItemFactory.createItem(loot_poss[2])
+      points-=loot_poss[0]
+
+      if isinstance(loot, MeleeWeapon):
+        stat_changes = cast(EquippableComponent, loot.getComponent(ComponentId.EQUIPPABLE)).stat_changes
+        for stat_change in stat_changes:
+          if stat_change.stat==Stat.DAMAGE_BONUS:
+            stat_change.change+=random.randint(0,points//5)  # pyright: ignore[reportOperatorIssue]
+
+      # find random valid spot to place enemy
+      # valid is a empty or path spot with no other entity
+      # that isn't too close to the start
+      # give up after 200 attempts
+      for _ in range(200):
+        y = random.randrange(0, BOARD_HEIGHT)
+        x = random.randrange(0, BOARD_WIDTH)
+
+        if (cell := board[y][x]) is not None and cell.base_cell == CellType.EMPTY:
+          cast(Cell, board[y][x]).loot_cell.append(loot)
+          break
+      else:
+        continue
 
 # board is not a Board to avoid the annoying cycling import
 def populateBoard(board: list[list[Cell | None]], start_pos: Vec2, points: int) -> tuple[Vec2, list[Enemy]]:
@@ -175,6 +210,7 @@ def populateBoard(board: list[list[Cell | None]], start_pos: Vec2, points: int) 
   board[start_pos.y][start_pos.x] = Cell(CellType.STAIRS_UP)
   genPaths(board, rooms)
   enemies=populateEnemies(start_pos, board, points)
+  populateLoot(board, points)
 
 
   while True:

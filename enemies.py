@@ -23,6 +23,7 @@ def groundChasePlayer(self: Enemy):
 
   def _ground_movement_cost(p: Vec2):
     # the type checker doesn't see the null check above
+    if not (0 <= p.y < BOARD_HEIGHT and 0 <= p.x < BOARD_WIDTH): return inf # prevent out of board
     if (cell := self._board[p.y][p.x]) is not None and cell.traversable:  # pyright: ignore[reportPrivateUsage, reportOptionalSubscript, reportUnknownVariableType, reportUnknownMemberType]
       return 1
     else:
