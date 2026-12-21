@@ -107,6 +107,14 @@ class Item:
     if (equippable := self.getComponent(ComponentId.EQUIPPABLE)) is not None:
       equippable.reEquip(target)
 
+  def deep_copy(self):
+    return Item(
+      self.item_id,
+      self.durability,
+      self.display_name,
+      [component.deep_copy() for component in self.components]
+    )
+
   @override
   def __eq__(self, value: object, /) -> bool:
     if isinstance(value, Item):

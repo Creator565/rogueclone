@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 import random
 from enum import Enum, auto
 from typing import cast
@@ -15,9 +16,12 @@ class ComponentId(Enum):
   EQUIPPABLE = auto()
   DISCOVERABLE = auto()
 
-class ItemComponent:
+class ItemComponent(ABC):
   def __init__(self, component_id: ComponentId) -> None:
     self.component_id: ComponentId = component_id
+
+  @abstractmethod
+  def deep_copy(self) -> ItemComponent: ...
 
   @override
   def __eq__(self, value: object, /) -> bool:
@@ -43,6 +47,12 @@ class ConsumableComponent(ItemComponent):
     _=target.addEffect(self.consume_effect)
 
   @override
+  def deep_copy(self):
+    return ConsumableComponent(
+      self.consume_effect.deep_copy()
+    )
+
+  @override
   def __eq__(self, value: object, /) -> bool:
     if isinstance(value, ConsumableComponent):
       return self.component_id == value.component_id and self.consume_effect == value.consume_effect
@@ -64,6 +74,13 @@ class ThrowableComponent(ItemComponent):
 
   def hit(self, target: Entity):
     _=target.addEffect(self.throw_effect)
+
+  @override
+  def deep_copy(self):
+    return ThrowableComponent(
+      self.throw_effect,
+      self.max_throw_range
+    )
 
   @override
   def __eq__(self, value: object, /) -> bool:
@@ -103,6 +120,13 @@ class EquippableComponent(ItemComponent):
     self.equip(target)
 
   @override
+  def deep_copy(self):
+    return EquippableComponent(
+      self.inventory_slot,
+      self.stat_changes
+    )
+
+  @override
   def __eq__(self, value: object, /) -> bool:
     if isinstance(value, EquippableComponent):
       return self.component_id == value.component_id and self.inventory_slot == value.inventory_slot and self.stat_changes==value.stat_changes
@@ -126,16 +150,23 @@ _unused_colors = [
     "lilac", "mustard", "bronze", "copper", "cream", "fuchsia", "azure",
 ]
 class DiscoverableComponent(ItemComponent):
-  def __init__(self, name: str):
+  def __init__(self, name: str, color: str | None = None):
     super().__init__(ComponentId.DISCOVERABLE)
     self.name: str = name
-    self.color: str = random.choice(_unused_colors)
-    _unused_colors.remove(self.color)
+    self.color: str = random.choice(_unused_colors) if color is None else color
+    if color is None: _unused_colors.remove(self.color)
     self.discovered: bool = False
 
   @property
   def fake_name(self):
     return self.name.replace("{color}", self.color)
+
+  @override
+  def deep_copy(self) -> DiscoverableComponent:
+    return DiscoverableComponent(
+      self.name,
+      self.color
+    )
 
   @override
   def __eq__(self, value: object, /) -> bool:

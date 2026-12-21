@@ -1,5 +1,6 @@
 from abc import ABC
 from enum import Enum, auto
+from typing import cast
 
 from typing_extensions import override
 
@@ -26,6 +27,10 @@ class StatusEffect(Effect, ABC):
 class RegenStatusEffect(StatusEffect):
   def __init__(self, lvl: int, duration: int):
     super().__init__(StatusEffectId.REGENERATION, lvl, duration, "Regeneration")
+
+  @override
+  def deep_copy(self) -> Effect:
+    return RegenStatusEffect(self.lvl, cast(int, self.duration))
 
   @override
   def on_turn_start(self, target: Entity) -> None:

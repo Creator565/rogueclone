@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from abc import ABC
-from typing import TYPE_CHECKING, Literal, cast, final, overload
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING, Literal, cast, final, overload, override
 
 from typing_extensions import override
 
@@ -22,6 +22,9 @@ class Effect(ABC):
   def on_turn_start(self, target: Entity) -> None: ...
   def on_turn_end(self, target: Entity) -> None: ...
   def on_effect_end(self, target: Entity) -> None: ...
+
+  @abstractmethod
+  def deep_copy(self) -> Effect: ...
 
   @override
   def __eq__(self, value: object, /) -> bool:
@@ -89,7 +92,14 @@ class StatChange(Effect):
     target.applyStatChange(self.stat, self.change)  # pyright: ignore[reportArgumentType]
   @override
   def on_effect_end(self, target: Entity):
-    target.applyStatChange(self.stat, -self.change)  # pyright: ignore[reportOperatorIssue, reportUnknownArgumentType]
+    target.applyStatChange(self.stat, -self.change)  # pyright: ignore[reportOperatorIssue, reportUnknownArgumentType, reportArgumentType]
+
+  @override
+  def deep_copy(self):
+    return StatChange(  # pyright: ignore[reportCallIssue]
+      self.stat,
+      self.change  # pyright: ignore[reportArgumentType]
+    )
 
   @override
   def __eq__(self, value: object, /) -> bool:
@@ -113,12 +123,20 @@ class HealEffect(Effect):
     super().__init__(lvl, "instant")
 
   @override
+  def deep_copy(self) -> Effect:
+    return HealEffect(self.lvl)
+
+  @override
   def on_effect_start(self, target: Entity) -> None:
     target.applyStatChange(Stat.HEALTH, self.lvl)
 
 class DamageEffect(Effect):
   def __init__(self, lvl: int):
     super().__init__(lvl, "instant")
+
+  @override
+  def deep_copy(self) -> Effect:
+    return DamageEffect(self.lvl)
 
   @override
   def on_effect_start(self, target: Entity) -> None:
