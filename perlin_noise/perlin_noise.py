@@ -4,6 +4,7 @@ import itertools
 import math
 import random
 from functools import lru_cache
+from functools import cache
 from typing import Dict, Iterable, List, Optional, Tuple, Union
 
 from perlin_noise.rand_vec import RandVec
@@ -56,6 +57,7 @@ class PerlinNoise:
         """
         return self.noise(coordinates, tile_sizes)
 
+    @cache
     def noise(  # noqa: WPS231
         self,
         coordinates: Union[int, float, List, Tuple, Iterable],
