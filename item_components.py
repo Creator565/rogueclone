@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from copy import deepcopy
 import random
 from enum import Enum, auto
 from typing import cast
@@ -121,10 +122,7 @@ class EquippableComponent(ItemComponent):
 
   @override
   def deep_copy(self):
-    return EquippableComponent(
-      self.inventory_slot,
-      [stat_change.deep_copy() for stat_change in self.stat_changes]
-    )
+    return deepcopy(self)
 
   @override
   def __eq__(self, value: object, /) -> bool:

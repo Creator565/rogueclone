@@ -179,11 +179,13 @@ def populateLoot(board: list[list[Cell | None]], points: int):
       loot = ItemFactory.createItem(loot_poss[2])
       points-=loot_poss[0]
 
-      if isinstance(loot, MeleeWeapon):
-        stat_changes = cast(EquippableComponent, loot.getComponent(ComponentId.EQUIPPABLE)).stat_changes
+      if (equippable := loot.getComponent(ComponentId.EQUIPPABLE)) is not None:
+        stat_changes = equippable.stat_changes
         for stat_change in stat_changes:
           if stat_change.stat==Stat.DAMAGE_BONUS:
-            stat_change.change+=random.randint(0,points//5)  # pyright: ignore[reportOperatorIssue]
+            upgrades = random.randint(0, points//5)
+            stat_change.change+=upgrades  # pyright: ignore[reportOperatorIssue]
+            points-=upgrades
 
       # find random valid spot to place enemy
       # valid is a empty or path spot with no other entity

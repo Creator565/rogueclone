@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Literal, cast, overload
+from copy import deepcopy
 
 from typing_extensions import override
 
@@ -108,12 +109,7 @@ class Item:
       equippable.reEquip(target)
 
   def deep_copy(self):
-    return Item(
-      self.item_id,
-      self.durability,
-      self._display_name,
-      [component.deep_copy() for component in self.components]
-    )
+    return deepcopy(self)
 
   @override
   def __eq__(self, value: object, /) -> bool:

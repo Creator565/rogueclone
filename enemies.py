@@ -143,8 +143,8 @@ class Enemy(Entity, ABC):
             stat_changes = cast(EquippableComponent, loot.getComponent(ComponentId.EQUIPPABLE)).stat_changes
             for stat_change in stat_changes:
               if stat_change.stat==Stat.DAMAGE_BONUS:
-                upgrades = self.drop_points//5
-                stat_change.change+=random.randint(0,upgrades)  # pyright: ignore[reportOperatorIssue]
+                upgrades = random.randint(0, self.drop_points//5)
+                stat_change.change+=upgrades  # pyright: ignore[reportOperatorIssue]
                 self.drop_points-=upgrades
 
 
