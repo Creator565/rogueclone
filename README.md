@@ -1,5 +1,8 @@
 # Rogueclone
-Rogueclone is a "clone" of Rogue(1980) for the terminal developed in 8 days for a school project which [clocs](https://github.com/AlDanial/cloc) in at 2580 lines of python, it tries to reimplement as much of Rogue as possible in somewhat close fashion, the goal here is to carry the spirit of the mechanics and not their exact implementation, in pure python using only curses as an external dependency(which is preinstalled on most unix systems)
+Rogueclone is a "clone" of Rogue(1980) for the terminal developed in 8 days for a school project which [clocs](https://github.com/AlDanial/cloc) 
+in at 2580 lines of python, it tries to reimplement as much of Rogue as possible in somewhat close fashion, 
+the goal here is to carry the spirit of the mechanics and not their exact implementation, in pure python 
+using only curses as an external dependency(which is preinstalled on most unix systems)  
 ## Install instructions
 Since it's just a python script to run it on linux/macos you just have to clone the repository with  
 ```bash
@@ -12,7 +15,14 @@ python3 main.py
 Rogueclone requires python>=3.11 and curses, which comes preinstalled on most unix system and can be installed on windows with:
 ```bash
 pip install windows-curses
-```
+```  
+## controls
+You can cycle through the menus with TAB in the order game->inventory->stat->game.  
+In the game menu, you can move with WASD or the arrow keys and you can press 'q' to quit the game.  
+In the inventory menu, you can move cycle through the items with the up and down keys, you can use/equip/unequip an item with SEND
+(the first 2 rows are your equipment slots marked by 'w' for weapon and 'a' for armor), you can throw an item with 't' and then selecting the 
+direction by pressing their respectiv movement keys, you can cast items in the same way as throwing but pressing 'c' instead.
+In the stats menu you can scroll with the up and down arrow keys.  
 ## feature parity
 Rogueclone implements only some of the feature of the original Rogue, due to the 8 day time limit and the enspaghettification of the code.  
 ### It implements:
