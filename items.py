@@ -126,8 +126,8 @@ class Item:
   def throw(self, target: Cell):
     if (throwable := self.getComponent(ComponentId.THROWABLE)) is not None:
       if target.entity_cell is not None:
-        throwable.hit(target.entity_cell)
         msg.queueMessage(f"Hit the {target.entity_cell.display_name} with {self.display_name}")
+        throwable.hit(target.entity_cell)
       else:
         msg.queueMessage(f"Threw {self.display_name} and hit the ground")
 
@@ -141,8 +141,8 @@ class Item:
 
   def cast_item(self, target: Entity):
     if (castable := self.getComponent(ComponentId.CASTABLE)) is not None:
-      castable.hit(target)
       msg.queueMessage(f"Hit the {target.display_name} with {self.display_name}")
+      castable.hit(target)
 
       if self.durability is not None:
         self.durability-=1
