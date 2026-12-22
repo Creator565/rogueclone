@@ -235,7 +235,7 @@ class Snake(Enemy):
 @final
 class Troll(Enemy):
   def __init__(self):
-    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=7).roll(), 4, 8, DiceRollDef(d6=2,d8=2), 7, 35)
+    super().__init__(EnemyId.TROLL, CellType.TROLL, "Troll", 120, DiceRollDef(d8=7).roll(), 3, 2, DiceRollDef(d12=2), 3, 35)
 
 @final
 class BlackUnicorn(Enemy):
@@ -278,11 +278,11 @@ class EnemyFactory:
 ENEMY_REGISTRY: tuple[tuple[int, float, EnemyId], ...] = (
   (55, 0.10, EnemyId.JABBERWOCK),
   (50, 0.10, EnemyId.GRIFFIN),
-  (39, 0.05, EnemyId.BLACK_UNICORN),
-  (32, 0.25, EnemyId.TROLL),
+  (35, 0.05, EnemyId.BLACK_UNICORN),
+  (35, 0.15, EnemyId.TROLL),
+  (28, 0.18, EnemyId.YETI),
   (24, 0.07, EnemyId.PHANTOM),
-  (24, 0.15, EnemyId.YETI),
-  (19, 0.15, EnemyId.CENTAUR),
+  (15, 0.20, EnemyId.CENTAUR),
   (10, 0.25, EnemyId.QUAGGA),
   (7, 0.33, EnemyId.ZOMBIE),
   (4, 0.10, EnemyId.RATTLESNAKE),
