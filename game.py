@@ -13,6 +13,7 @@ from item_components import ComponentId
 from item_registry import ItemFactory
 from items import Entity, Item, ItemId
 from player import player
+import stat_menu
 from state_switching import State
 from stats import DiceRollDef, Stat
 from status_effects import RegenStatusEffect
@@ -66,6 +67,9 @@ def refresh():
 def startTurn():
   for enemy in levels[current_level].enemies:
     enemy.on_turn_end()
+
+  msg.displayMessages()
+  stat_menu.refresh()
 
   player.on_turn_start()
 
