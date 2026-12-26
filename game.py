@@ -3,6 +3,7 @@ import os
 import random
 from typing import cast
 
+import inventory_menu
 import msg
 from board import Board
 from cells import Cell
@@ -10,7 +11,7 @@ from effect import DamageEffect, HealEffect
 from gdefs import Vec2
 from inventory_slots import InventorySlot
 from item_components import ComponentId
-from item_registry import ItemFactory
+from item_registry import ITEM_BLUEPRINT_REGISTRY, ItemFactory
 from items import Entity, Item, ItemId
 from player import player
 import stat_menu
@@ -165,18 +166,29 @@ def run() -> State:
         player.gainXp(8_000_000)
       elif c=="P":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Potion.GREATER_REGENERATION))
+        inventory_menu.refresh()
       elif c=="F":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.FREEZE))
+        inventory_menu.refresh()
       elif c=="T":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.TELEPORT))
+        inventory_menu.refresh()
       elif c=="E":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.ENCHANT_WEAPON))
+        inventory_menu.refresh()
       elif c=="O":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.SUMMON))
+        inventory_menu.refresh()
       elif c=="I":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Wand.TELEPORT))
+        inventory_menu.refresh()
       elif c=="S":
         player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(ItemId.Scroll.DISCOVER_MAP))
+        inventory_menu.refresh()
+      elif c=="A":
+        for reg_entry in ITEM_BLUEPRINT_REGISTRY:
+          player.inventory.addItem(InventorySlot.GENERAL, ItemFactory.createItem(reg_entry))
+        inventory_menu.refresh()
 
 def throw(item: Item) -> bool:
   """Handles an item being throw, returns True if it was thrown and False if not"""

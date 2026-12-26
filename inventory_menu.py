@@ -40,7 +40,7 @@ def refresh():
 
   # inventory_window.inner_* contains the on screen size, not the real pad size
   if pad.getmaxyx()[0] < player.inventory.unique_items:
-    pad.resize(player.inventory.unique_items, inventory_window.inner_width)
+    pad.resize(player.inventory.unique_items+len(RESERVED_ROWS)+1, inventory_window.inner_width)
 
   for (row, (slot, marker)) in enumerate(RESERVED_ROWS):
     attr = curses.A_REVERSE if _selected==row else 0
@@ -50,7 +50,6 @@ def refresh():
       pad.addnstr(row, 0, f"({marker}) ", inventory_window.inner_width, attr)
 
   for (row, (item, amount)) in enumerate(player.inventory):
-    if row+len(RESERVED_ROWS) >= inventory_window.inner_height: break # reached bottom bound
     display_text = itemDisplayStr(amount, item)
 
     attr = curses.A_REVERSE if _selected-len(RESERVED_ROWS)==row else 0
