@@ -45,14 +45,16 @@ def refresh():
   for (row, (slot, marker)) in enumerate(RESERVED_ROWS):
     attr = curses.A_REVERSE if _selected==row else 0
     if (item := player.inventory.getItem(slot)) is not None:
-      pad.addstr(row, 0, itemDisplayStr(1, item, marker), attr)
+      pad.addnstr(row, 0, itemDisplayStr(1, item, marker), inventory_window.inner_width, attr)
     else:
-      pad.addstr(row, 0, f"({marker}) ", attr)
+      pad.addnstr(row, 0, f"({marker}) ", inventory_window.inner_width, attr)
 
   for (row, (item, amount)) in enumerate(player.inventory):
+    if row+len(RESERVED_ROWS) >= inventory_window.inner_height: break # reached bottom bound
     display_text = itemDisplayStr(amount, item)
 
-    pad.addstr(row+len(RESERVED_ROWS),0,display_text, curses.A_REVERSE if row+len(RESERVED_ROWS)==_selected else 0)
+    attr = curses.A_REVERSE if _selected-len(RESERVED_ROWS)==row else 0
+    pad.addnstr(row+len(RESERVED_ROWS),0,display_text, inventory_window.inner_width, attr)
 
   inner_rect=inventory_window.inner_rect
   pad.noutrefresh(

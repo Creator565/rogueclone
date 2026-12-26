@@ -95,10 +95,11 @@ class Enemy(Entity, ABC):
 
     dx = self.x-player.x
     dy = self.y-player.y
+    if not (0 <= self.x+dx < BOARD_WIDTH and 0 <= self.y+dy < BOARD_HEIGHT): return # this should be impossible
 
     if abs(dx)<=1 and abs(dy)<=1:  # noqa: SIM102
-      if (cell := self._board[self.y+dy][self.x]) and cell.base_cell.celldef.traversable:  # noqa: SIM102
-        if (cell2 := self._board[self.y][self.x+dx]) and cell2.base_cell.celldef.traversable:
+      if dy==0 or dx==0 or ((cell := self._board[self.y+dy][self.x]) and cell.base_cell.celldef.traversable):  # noqa: SIM102
+        if dy==0 or dx==0 or ((cell2 := self._board[self.y][self.x+dx]) and cell2.base_cell.celldef.traversable):
           attack = D20.roll()
           if attack == 20:
             damage = self.stats.damage_roll.roll()+self.stats.damage_roll.roll()
