@@ -98,8 +98,8 @@ class CastableComponent(ItemComponent):
 
   @override
   def __eq__(self, value: object, /) -> bool:
-    if isinstance(value, ThrowableComponent):
-      return self.component_id == value.component_id and self.cast_effect == value.throw_effect
+    if isinstance(value, CastableComponent):
+      return self.component_id == value.component_id and self.cast_effect == value.cast_effect
     else:
       return False
 
@@ -181,13 +181,6 @@ class DiscoverableComponent(ItemComponent):
     fake_name = fake_name.replace("{scroll_name}", self.scroll_name)
     return fake_name
 
-  @override
-  def deep_copy(self) -> DiscoverableComponent:
-    return DiscoverableComponent(
-      self.name,
-      self.color
-    )
-
   # all items of the same type(copied from the same blueprint) share the same discoverable status
   # so doing this makes it VERY easy to implement name discovery
   # YIPEE
@@ -196,7 +189,7 @@ class DiscoverableComponent(ItemComponent):
   @override
   def __eq__(self, value: object, /) -> bool:
     if isinstance(value, DiscoverableComponent):
-      return self.component_id == value.component_id and self.name == value.name and self.color == value.color
+      return self.component_id == value.component_id and self.name == value.name and self.color == value.color and self.scroll_name == value.scroll_name
     else:
       return False
 
@@ -205,6 +198,7 @@ class DiscoverableComponent(ItemComponent):
     return hash((
       hash(self.component_id),
       hash(self.name),
-      hash(self.color)
+      hash(self.color),
+      hash(self.scroll_name)
     ))
 
